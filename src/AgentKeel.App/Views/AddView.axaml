@@ -1,0 +1,295 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentKeel.App.ViewModels"
+             xmlns:app="using:AgentKeel.App"
+             x:Class="AgentKeel.App.Views.AddView"
+             x:DataType="vm:AddViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.footer">
+      <Setter Property="Padding" Value="0,12,0,0" />
+      <Setter Property="Margin" Value="0,12,0,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AkLine}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="Border.recognised">
+      <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <!-- Step 1: paste -->
+    <DockPanel IsVisible="{Binding IsInput}">
+      <Border DockPanel.Dock="Bottom" Classes="footer">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <Button Content="{x:Static app:LA.EmptyForm}" Classes="subtle" Command="{Binding EmptyFormCommand}" />
+            <Button Content="{x:Static app:LA.NewSkill}" Classes="subtle" Command="{Binding NewSkillCommand}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="{x:Static app:LA.Back}" Classes="subtle" Command="{Binding GoBackCommand}" />
+            <Button Content="{x:Static app:LA.BrowseLibrary}" Command="{Binding OpenLibraryCommand}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" MaxWidth="1040" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{x:Static app:LA.Heading}" Classes="display" />
+          <TextBlock Text="{x:Static app:LA.Intro}" Classes="muted" MaxWidth="760" HorizontalAlignment="Left" />
+        </StackPanel>
+        <Border Grid.Row="1" Classes="notice" Margin="0,16,0,0" IsVisible="{Binding HasClipboard}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{x:Static app:LA.Use}" Classes="accent" Command="{Binding UseClipboardCommand}" />
+            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0">
+              <Run Text="{x:Static app:LA.FromClipboard}" FontWeight="SemiBold" />
+              <Run Text=" " />
+              <Run Text="{Binding ClipboardLabel}" FontFamily="{StaticResource AkMono}" FontSize="13" />
+            </TextBlock>
+          </DockPanel>
+        </Border>
+        <DockPanel Grid.Row="2" Margin="0,16,0,0">
+          <TextBlock DockPanel.Dock="Top" Classes="label" Text="{x:Static app:LA.PasteLabel}" />
+          <TextBox x:Name="PasteBox" Text="{Binding Pasted}" AcceptsReturn="True" TextWrapping="Wrap" Classes="mono"
+                   FontSize="14" PlaceholderText="{x:Static app:LA.PastePlaceholder}" VerticalContentAlignment="Top" Padding="18"
+                   BorderThickness="2" CornerRadius="10" DragDrop.AllowDrop="True" />
+        </DockPanel>
+        <StackPanel Grid.Row="3" Margin="0,8,0,0">
+          <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" Classes="warn" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Margin="0,6,0,0" />
+        </StackPanel>
+        <StackPanel Grid.Row="4" Margin="0,16,0,0" Spacing="8">
+          <TextBlock Classes="eyebrow" Text="{x:Static app:LA.RecognisesHeading}" />
+          <ItemsControl ItemsSource="{Binding Formats}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="chip round">
+                  <TextBlock Text="{Binding}" Classes="muted" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Grid>
+    </DockPanel>
+
+    <!-- Step 2: server draft -->
+    <DockPanel IsVisible="{Binding IsServer}">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,16">
+        <Button Content="{x:Static app:LA.Back}" Classes="subtle" Command="{Binding GoBackCommand}" />
+        <Border Classes="pill ok"><TextBlock Text="{Binding Recognised, StringFormat='✓ {0}'}" /></Border>
+      </StackPanel>
+      <Border DockPanel.Dock="Bottom" Classes="footer">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <Button Content="{x:Static app:LA.SaveOnly}" Command="{Binding SaveServerCommand}" CommandParameter="save" />
+            <Button Content="{x:Static app:LA.SaveAndRollOut}" Classes="accent" Command="{Binding SaveServerCommand}" CommandParameter="rollout" />
+          </StackPanel>
+          <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" Classes="warn" VerticalAlignment="Center" Margin="0,0,16,0" />
+          <TextBlock Text="{x:Static app:LA.RollOutHint}" IsVisible="{Binding !HasStatus}" Classes="muted" VerticalAlignment="Center" Margin="0,0,16,0" />
+        </DockPanel>
+      </Border>
+      <Grid ColumnDefinitions="*,32,*">
+        <ScrollViewer>
+          <StackPanel Spacing="16" Margin="0,0,12,8">
+            <StackPanel IsVisible="{Binding HasSeveralDrafts}">
+              <TextBlock Classes="label" Text="{x:Static app:LA.SeveralWays}" />
+              <ComboBox ItemsSource="{Binding Drafts}" SelectedItem="{Binding SelectedDraft}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DraftChoice">
+                    <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="{x:Static app:LA.Name}" />
+                <TextBox Text="{Binding Name}" />
+                <TextBlock Classes="hint" Text="{Binding NameHint}" />
+                <TextBlock Classes="hint warn" Text="{Binding ExistsNote}" IsVisible="{Binding HasExistsNote}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="{x:Static app:LA.Scope}" />
+                <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+            <StackPanel>
+              <TextBlock Classes="label" Text="{x:Static app:LA.Transport}" />
+              <Border Classes="pill info"><TextBlock Text="{Binding Transport}" /></Border>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsStdio}">
+              <TextBlock Classes="label" Text="{x:Static app:LA.CommandAndArgs}" />
+              <ItemsControl ItemsSource="{Binding Args}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Border Classes="chip">
+                      <TextBlock Text="{Binding}" Classes="mono" FontSize="12.5" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsRemote}">
+              <TextBlock Classes="label" Text="{x:Static app:LA.Url}" />
+              <TextBox Text="{Binding Url}" Classes="mono" />
+            </StackPanel>
+            <Border Classes="warnbox" IsVisible="{Binding HasRequired}">
+              <StackPanel Spacing="10">
+                <TextBlock Text="{Binding RequiredTitle, StringFormat='! {0}'}" FontWeight="SemiBold" Classes="warn" />
+                <ItemsControl ItemsSource="{Binding Required}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MissingField">
+                      <StackPanel Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Label}" Classes="mono" FontWeight="SemiBold" Margin="0,0,0,4" TextWrapping="Wrap" />
+                        <TextBox Text="{Binding Value}" PasswordChar="•" IsVisible="{Binding Secret}" />
+                        <TextBox Text="{Binding Value}" IsVisible="{Binding Plain}" />
+                        <TextBlock Classes="hint" Text="{Binding Hint}" Foreground="{DynamicResource AkInk}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel IsVisible="{Binding VaultLocked}">
+                  <Button DockPanel.Dock="Right" Content="{x:Static app:LA.OpenVault}" Command="{Binding OpenVaultCommand}" />
+                  <TextBlock Text="{x:Static app:LA.VaultLocked}" TextWrapping="Wrap" VerticalAlignment="Center" Classes="small" Margin="0,0,12,0" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding HasOptional}">
+              <StackPanel Spacing="10">
+                <TextBlock Text="{x:Static app:LA.Optional}" Classes="strong" />
+                <ItemsControl ItemsSource="{Binding OptionalFields}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MissingField">
+                      <StackPanel Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Label}" Classes="mono" FontWeight="SemiBold" Margin="0,0,0,4" TextWrapping="Wrap" />
+                        <TextBox Text="{Binding Value}" PasswordChar="•" IsVisible="{Binding Secret}" />
+                        <TextBox Text="{Binding Value}" IsVisible="{Binding Plain}" />
+                        <TextBlock Classes="hint" Text="{Binding Hint}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Button Content="{x:Static app:LA.EditInForm}" Command="{Binding EditInFormCommand}" Classes="link" Padding="0,4" />
+          </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer Grid.Column="2">
+          <StackPanel Spacing="16" Margin="0,0,12,8">
+            <Border Classes="card" IsVisible="{Binding IsRemote}">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{x:Static app:LA.ChecksTitle}" Classes="strong" />
+                <ItemsControl ItemsSource="{Binding Checks}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CheckLine">
+                      <DockPanel Margin="0,0,0,10">
+                        <Border DockPanel.Dock="Left" Classes="pill" MinWidth="26" Margin="0,0,12,0" VerticalAlignment="Top">
+                          <TextBlock Text="{Binding Mark}" Foreground="{Binding Brush}" HorizontalAlignment="Center" />
+                        </Border>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" Classes="strong" />
+                          <TextBlock Text="{Binding Text}" Classes="small muted" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="{x:Static app:LA.Test}" Command="{Binding TestCommand}" IsEnabled="{Binding !Testing}" />
+                  <TextBlock Text="{x:Static app:LA.TestRun}" Classes="strong" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding TestResult}" Foreground="{Binding TestBrush}" TextWrapping="Wrap" IsVisible="{Binding HasTestResult}" />
+              </StackPanel>
+            </Border>
+            <StackPanel>
+              <TextBlock Classes="label" Text="{x:Static app:LA.GoesTo}" />
+              <ItemsControl ItemsSource="{Binding Targets}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:TargetChip">
+                    <Border Classes="pill" Background="{Binding Background}" Margin="0,0,6,6">
+                      <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground}" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Classes="label" Text="{x:Static app:LA.InCatalog}" />
+              <Border Classes="code">
+                <SelectableTextBlock Text="{Binding Toml}" TextWrapping="Wrap" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </DockPanel>
+
+    <!-- Step 3: skills -->
+    <DockPanel IsVisible="{Binding IsSkills}">
+      <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,16">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Content="{x:Static app:LA.Back}" Classes="subtle" Command="{Binding GoBackCommand}" />
+          <Border Classes="pill ok"><TextBlock>
+            <Run Text="✓ " /><Run Text="{Binding Recognised}" /><Run Text=" · " /><Run Text="{Binding SkillsFoundText}" />
+          </TextBlock></Border>
+        </StackPanel>
+        <TextBlock Text="{Binding SkillSource}" Classes="mono faint" FontSize="12.5" />
+      </StackPanel>
+      <Border DockPanel.Dock="Bottom" Classes="footer">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{Binding AddSkillsText}" Classes="accent" Command="{Binding AddSelectedSkillsCommand}" />
+          <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" Classes="warn" VerticalAlignment="Center" />
+          <TextBlock Text="{x:Static app:LA.OriginNote}" IsVisible="{Binding !HasStatus}" Classes="muted" VerticalAlignment="Center" Margin="0,0,16,0" />
+        </DockPanel>
+      </Border>
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+            <Button Content="{x:Static app:LA.SelectAll}" Classes="subtle" Command="{Binding SelectAllSkillsCommand}" CommandParameter="all" />
+            <Button Content="{x:Static app:LA.SelectNone}" Classes="subtle" Command="{Binding SelectAllSkillsCommand}" CommandParameter="none" />
+          </StackPanel>
+          <StackPanel HorizontalAlignment="Left">
+            <TextBlock Classes="label" Text="{x:Static app:LA.InScope}" />
+            <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SkillScope}" Width="260" />
+          </StackPanel>
+        </DockPanel>
+        <Border Classes="card flush">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Skills}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SkillChoice">
+                  <Border Classes="item">
+                    <DockPanel>
+                      <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected}" IsEnabled="{Binding Enabled}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding License}" Classes="small faint" VerticalAlignment="Top" Margin="12,4,0,0" />
+                      <StackPanel Spacing="3" Margin="0,4,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Name}" Classes="mono" FontWeight="SemiBold" FontSize="14" />
+                          <Border Classes="pill accent" IsVisible="{Binding FromCommand}">
+                            <TextBlock Text="{x:Static app:LA.FromCommand}" />
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Note}" Classes="muted" MaxHeight="40" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </DockPanel>
+    </DockPanel>
+  </Panel>
+</UserControl>

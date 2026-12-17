@@ -1,0 +1,127 @@
+name: Release
+
+# Builds unsigned binaries for every platform and attaches them to a GitHub release.
+# They are not signed: Gatekeeper and SmartScreen warn on first start, as the README says.
+# Actions are pinned to a commit; Dependabot proposes the updates.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+            archive: tar.gz
+          - os: windows-latest
+            rid: win-x64
+            archive: zip
+          - os: macos-latest
+            rid: osx-arm64
+            archive: tar.gz
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install NativeAOT prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Version from tag
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: dotnet test --configuration Release
+
+      # keel looks for keel-run next to itself, so all three binaries share one folder.
+      - name: Publish
+        run: |
+          out="dist/agentkeel-$VERSION-${{ matrix.rid }}"
+          common=(--configuration Release --runtime ${{ matrix.rid }} --output "$out" -p:Version="$VERSION" -p:DebugType=none)
+          single=(--self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true)
+          dotnet publish src/AgentKeel.App "${common[@]}" "${single[@]}"
+          dotnet publish src/AgentKeel.Cli "${common[@]}" "${single[@]}"
+          dotnet publish src/AgentKeel.Run "${common[@]}"
+          cp LICENSE README.md "$out/"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+
+      - name: Package
+        run: |
+          cd dist
+          name="$(basename "$OUT")"
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            7z a -tzip "$name.zip" "$name" > /dev/null
+          else
+            tar -czf "$name.tar.gz" "$name"
+          fi
+
+      - name: AppImage
+        if: runner.os == 'Linux'
+        run: |
+          # A fixed release and its checksum: this tool builds what users download.
+          curl -sSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum --check
+          chmod +x appimagetool
+          APPIMAGETOOL="$PWD/appimagetool" APPIMAGE_EXTRACT_AND_RUN=1 build/appimage.sh "$VERSION" dist
+
+      - name: DMG
+        if: runner.os == 'macOS'
+        run: build/macos-app.sh "$VERSION" dist "${{ matrix.rid }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agentkeel-${{ matrix.rid }}
+          path: |
+            dist/*.${{ matrix.archive }}
+            dist/*.AppImage
+            dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The app shows these notes as "What's new", so a release without a changelog section is refused.
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$1=="##" { on = ($2==v); next } on' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "CHANGELOG.md has no section for $version." >&2
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt
+
+      # GitHub's own CLI instead of a third-party action: nothing foreign runs with the write token.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag $PRERELEASE

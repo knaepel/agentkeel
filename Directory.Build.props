@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Authors>Patrick Knäpel</Authors>
+    <Product>AgentKeel</Product>
+    <Copyright>Copyright (c) 2026 Patrick Knäpel</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- A release build gets its version from the tag (release.yml); a build from source has none. -->
+    <Version>0.0.0</Version>
+  </PropertyGroup>
+</Project>

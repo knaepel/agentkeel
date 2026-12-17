@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>keel</AssemblyName>
+    <RootNamespace>AgentKeel.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AgentKeel.Core\AgentKeel.Core.csproj" />
+  </ItemGroup>
+</Project>

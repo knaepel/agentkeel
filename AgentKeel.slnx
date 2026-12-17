@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AgentKeel.App/AgentKeel.App.csproj" />
+    <Project Path="src/AgentKeel.Cli/AgentKeel.Cli.csproj" />
+    <Project Path="src/AgentKeel.Core/AgentKeel.Core.csproj" />
+    <Project Path="src/AgentKeel.Run/AgentKeel.Run.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgentKeel.Core.Tests/AgentKeel.Core.Tests.csproj" />
+  </Folder>
+</Solution>

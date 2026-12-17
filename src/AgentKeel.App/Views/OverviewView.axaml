@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentKeel.App.ViewModels"
+             xmlns:app="using:AgentKeel.App"
+             x:Class="AgentKeel.App.Views.OverviewView"
+             x:DataType="vm:OverviewViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.card.current">
+      <Setter Property="BorderBrush" Value="{DynamicResource AkAccent}" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel MaxWidth="1040" HorizontalAlignment="Left" Margin="0,0,16,8">
+      <!-- First start: one step at a time, the current one carries the buttons -->
+      <StackPanel IsVisible="{Binding ShowSetup}" Spacing="20" Margin="24,24,0,0" MaxWidth="760" HorizontalAlignment="Left">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="display" Text="{x:Static app:L.SetupTitle}" />
+          <TextBlock Classes="muted" Text="{x:Static app:L.SetupIntro}" TextWrapping="Wrap" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Setup}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SetupCard">
+              <Border Classes="card" Classes.current="{Binding IsCurrent}" Opacity="{Binding Opacity}">
+                <DockPanel>
+                  <Panel DockPanel.Dock="Left" Width="28" Height="28" VerticalAlignment="Top" Margin="0,0,16,0">
+                    <Border CornerRadius="14" Background="{DynamicResource AkAccent}" IsVisible="{Binding IsCurrent}">
+                      <TextBlock Text="{Binding Mark}" FontWeight="Bold" Foreground="{DynamicResource AkOnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border CornerRadius="14" Background="{DynamicResource AkOkSoft}" IsVisible="{Binding IsDone}">
+                      <TextBlock Text="✓" FontWeight="Bold" Foreground="{DynamicResource AkOk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border CornerRadius="14" BorderBrush="{DynamicResource AkLineStrong}" BorderThickness="1" IsVisible="{Binding IsWaiting}">
+                      <TextBlock Text="{Binding Mark}" FontWeight="Bold" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                  </Panel>
+                  <StackPanel Spacing="8">
+                    <TextBlock Classes="section" Text="{Binding Title}" />
+                    <TextBlock Classes="muted" Text="{Binding Text}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Actions}" IsVisible="{Binding IsCurrent}" Margin="0,4,0,0">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SetupAction">
+                          <Button Content="{Binding Text}" Classes.accent="{Binding IsAccent}" Margin="0,0,8,8"
+                                  Command="{Binding $parent[UserControl].((vm:OverviewViewModel)DataContext).RunSetupCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="{x:Static app:L.SetupHide}" Classes="link" Command="{Binding EndSetupCommand}" IsVisible="{Binding HasCatalog}" Padding="0,4" />
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding !ShowSetup}" Spacing="16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Content="{x:Static app:L.TestAll}" Command="{Binding AskTestAllCommand}" IsEnabled="{Binding !Testing}" />
+            <Button Content="{x:Static app:LA.AddButton}" Classes="accent" ToolTip.Tip="{x:Static app:LA.AddTip}"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAddCommand}" />
+          </StackPanel>
+          <TextBlock Classes="display" Text="{x:Static app:L.NavOverview}" />
+        </DockPanel>
+
+        <Grid ColumnDefinitions="*,16,*">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="eyebrow" Text="{x:Static app:L.CatalogHeading}" />
+              <TextBlock Text="{Binding CatalogDisplay}" Classes="mono" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CatalogPath}" />
+              <TextBlock Text="{Binding CatalogSummary}" FontSize="17" FontWeight="SemiBold" />
+              <Button Content="{x:Static app:L.ShowInFolder}" Classes="link" Command="{Binding OpenCatalogCommand}" Padding="0,4" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="eyebrow" Text="{x:Static app:L.VaultHeading}" />
+              <TextBlock Text="{Binding VaultState}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <Button Content="{x:Static app:L.ShowSecrets}" Classes="link" Command="{Binding ShowSecretsCommand}" Padding="0,4" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- While the catalog is empty: take over what the agents already have -->
+        <Border Classes="card" IsVisible="{Binding !Imported}">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{x:Static app:L.SetupStep2}" />
+            <TextBlock Classes="muted" Text="{x:Static app:L.SetupStep2Text}" />
+            <WrapPanel>
+              <Button Content="{x:Static app:L.ImportKeep}" Command="{Binding ImportCommand}" CommandParameter="keep" Margin="0,0,8,8" />
+              <Button Content="{x:Static app:L.ImportEverywhere}" Command="{Binding ImportCommand}" CommandParameter="everywhere" Margin="0,0,8,8" />
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Static app:L.ImportPrefer}" VerticalAlignment="Center" />
+              <ComboBox ItemsSource="{Binding AgentNames}" SelectedItem="{Binding PreferAgent}" MinWidth="200" />
+              <Button Content="{x:Static app:L.ImportPreferGo}" Command="{Binding ImportCommand}" CommandParameter="prefer"
+                      IsEnabled="{Binding PreferAgent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <TextBlock Classes="hint" Text="{x:Static app:L.SetupStep3Text}" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{x:Static app:L.NeedsAttention}" />
+          <Border Classes="card" IsVisible="{Binding !HasIssues}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Classes="pill ok"><TextBlock Text="✓" /></Border>
+              <TextBlock Text="{x:Static app:L.AllGood}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card flush" IsVisible="{Binding HasIssues}">
+            <ItemsControl ItemsSource="{Binding Issues}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:Issue">
+                  <Border Classes="item">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Content="{Binding ActionText}" IsVisible="{Binding HasAction}" Margin="12,0,0,0"
+                              Command="{Binding $parent[UserControl].((vm:OverviewViewModel)DataContext).RunIssueCommand}" CommandParameter="{Binding}" />
+                      <Border DockPanel.Dock="Left" Classes="pill" Background="{Binding MarkBackground}" MinWidth="24" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Mark}" Foreground="{Binding MarkForeground}" HorizontalAlignment="Center" />
+                      </Border>
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

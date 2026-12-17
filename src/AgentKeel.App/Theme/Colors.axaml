@@ -1,0 +1,333 @@
+<!--
+  Colours of the AgentKeel design system (docs/design/tokens.json), for the Night (Dark) and Day (Light) themes.
+  Ak* keys are the design tokens; the other keys point Fluent's controls at those tokens.
+  Never use a hex value in a view: take a brush from here.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="AkGroundColor">#0D1417</Color>
+      <SolidColorBrush x:Key="AkGround" Color="#0D1417" />
+      <Color x:Key="AkSidebarColor">#090E11</Color>
+      <SolidColorBrush x:Key="AkSidebar" Color="#090E11" />
+      <Color x:Key="AkSurfaceColor">#151E22</Color>
+      <SolidColorBrush x:Key="AkSurface" Color="#151E22" />
+      <Color x:Key="AkSurfaceHoverColor">#1C272C</Color>
+      <SolidColorBrush x:Key="AkSurfaceHover" Color="#1C272C" />
+      <Color x:Key="AkSurfaceSunkenColor">#0A0F12</Color>
+      <SolidColorBrush x:Key="AkSurfaceSunken" Color="#0A0F12" />
+      <Color x:Key="AkLineColor">#25323A</Color>
+      <SolidColorBrush x:Key="AkLine" Color="#25323A" />
+      <Color x:Key="AkLineStrongColor">#5B6F79</Color>
+      <SolidColorBrush x:Key="AkLineStrong" Color="#5B6F79" />
+      <Color x:Key="AkInkColor">#E6EDF0</Color>
+      <SolidColorBrush x:Key="AkInk" Color="#E6EDF0" />
+      <Color x:Key="AkInkMutedColor">#9AABB3</Color>
+      <SolidColorBrush x:Key="AkInkMuted" Color="#9AABB3" />
+      <Color x:Key="AkInkFaintColor">#7C8D96</Color>
+      <SolidColorBrush x:Key="AkInkFaint" Color="#7C8D96" />
+      <Color x:Key="AkAccentColor">#E85AA8</Color>
+      <SolidColorBrush x:Key="AkAccent" Color="#E85AA8" />
+      <Color x:Key="AkAccentHoverColor">#F27CBC</Color>
+      <SolidColorBrush x:Key="AkAccentHover" Color="#F27CBC" />
+      <Color x:Key="AkAccentSoftColor">#36182B</Color>
+      <SolidColorBrush x:Key="AkAccentSoft" Color="#36182B" />
+      <Color x:Key="AkOnAccentColor">#1A0812</Color>
+      <SolidColorBrush x:Key="AkOnAccent" Color="#1A0812" />
+      <Color x:Key="AkInfoColor">#5AB0E8</Color>
+      <SolidColorBrush x:Key="AkInfo" Color="#5AB0E8" />
+      <Color x:Key="AkInfoSoftColor">#10243A</Color>
+      <SolidColorBrush x:Key="AkInfoSoft" Color="#10243A" />
+      <Color x:Key="AkOkColor">#4CC38A</Color>
+      <SolidColorBrush x:Key="AkOk" Color="#4CC38A" />
+      <Color x:Key="AkOkSoftColor">#12291F</Color>
+      <SolidColorBrush x:Key="AkOkSoft" Color="#12291F" />
+      <Color x:Key="AkWarnColor">#F0B429</Color>
+      <SolidColorBrush x:Key="AkWarn" Color="#F0B429" />
+      <Color x:Key="AkWarnSoftColor">#2E2410</Color>
+      <SolidColorBrush x:Key="AkWarnSoft" Color="#2E2410" />
+      <Color x:Key="AkDangerColor">#FF7A59</Color>
+      <SolidColorBrush x:Key="AkDanger" Color="#FF7A59" />
+      <Color x:Key="AkDangerSoftColor">#34170F</Color>
+      <SolidColorBrush x:Key="AkDangerSoft" Color="#34170F" />
+      <Color x:Key="AkOnDangerColor">#1F0904</Color>
+      <SolidColorBrush x:Key="AkOnDanger" Color="#1F0904" />
+      <Color x:Key="AkCodeColor">#070B0D</Color>
+      <SolidColorBrush x:Key="AkCode" Color="#070B0D" />
+      <Color x:Key="AkCodeInkColor">#D6E1E6</Color>
+      <SolidColorBrush x:Key="AkCodeInk" Color="#D6E1E6" />
+      <Color x:Key="AkCodeKeyColor">#F29AC9</Color>
+      <SolidColorBrush x:Key="AkCodeKey" Color="#F29AC9" />
+      <Color x:Key="AkScrimColor">#A0000000</Color>
+      <SolidColorBrush x:Key="AkScrim" Color="#A0000000" />
+      <SolidColorBrush x:Key="ButtonBackground" Color="#151E22" />
+      <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1C272C" />
+      <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#0A0F12" />
+      <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#151E22" />
+      <SolidColorBrush x:Key="ButtonBorderBrush" Color="#5B6F79" />
+      <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#9AABB3" />
+      <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#5B6F79" />
+      <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#25323A" />
+      <SolidColorBrush x:Key="ButtonForeground" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#7C8D96" />
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#E85AA8" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#F27CBC" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#F27CBC" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#36182B" />
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#1A0812" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1A0812" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1A0812" />
+      <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#7C8D96" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#E85AA8" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#F27CBC" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#F27CBC" />
+      <SolidColorBrush x:Key="ToggleButtonBackground" Color="#151E22" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#1C272C" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#0A0F12" />
+      <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#5B6F79" />
+      <SolidColorBrush x:Key="ToggleButtonForeground" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#36182B" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#36182B" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#36182B" />
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#E85AA8" />
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#E85AA8" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#0A0F12" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0A0F12" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0A0F12" />
+      <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#151E22" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#5B6F79" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#9AABB3" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#E85AA8" />
+      <SolidColorBrush x:Key="TextControlForeground" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7C8D96" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#7C8D96" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#7C8D96" />
+      <Color x:Key="TextControlSelectionHighlightColor">#E85AA8</Color>
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="#0A0F12" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#0A0F12" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#0A0F12" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#5B6F79" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#9AABB3" />
+      <SolidColorBrush x:Key="ComboBoxForeground" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#151E22" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#25323A" />
+      <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#9AABB3" />
+      <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#7C8D96" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#1C272C" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#36182B" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#36182B" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#0A0F12" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#0A0F12" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#5B6F79" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#9AABB3" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#E85AA8" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#F27CBC" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#E85AA8" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#F27CBC" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#1A0812" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#1A0812" />
+      <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#1C272C" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#36182B" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#36182B" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#36182B" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressed" Color="#36182B" />
+      <SolidColorBrush x:Key="ListBoxItemForeground" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ListBoxItemForegroundPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ListBoxItemForegroundSelected" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ListBoxItemForegroundSelectedPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#9AABB3" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#E85AA8" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#151E22" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#25323A" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#1C272C" />
+      <SolidColorBrush x:Key="ToolTipBackground" Color="#151E22" />
+      <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#25323A" />
+      <SolidColorBrush x:Key="ToolTipForeground" Color="#E6EDF0" />
+      <SolidColorBrush x:Key="ProgressBarForeground" Color="#E85AA8" />
+      <SolidColorBrush x:Key="ProgressBarBackground" Color="#25323A" />
+      <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#5B6F79" />
+      <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#E85AA8" />
+      <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#0D1417" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="AkGroundColor">#F4F6F7</Color>
+      <SolidColorBrush x:Key="AkGround" Color="#F4F6F7" />
+      <Color x:Key="AkSidebarColor">#E8ECEE</Color>
+      <SolidColorBrush x:Key="AkSidebar" Color="#E8ECEE" />
+      <Color x:Key="AkSurfaceColor">#FFFFFF</Color>
+      <SolidColorBrush x:Key="AkSurface" Color="#FFFFFF" />
+      <Color x:Key="AkSurfaceHoverColor">#EEF2F4</Color>
+      <SolidColorBrush x:Key="AkSurfaceHover" Color="#EEF2F4" />
+      <Color x:Key="AkSurfaceSunkenColor">#EEF1F3</Color>
+      <SolidColorBrush x:Key="AkSurfaceSunken" Color="#EEF1F3" />
+      <Color x:Key="AkLineColor">#D5DDE1</Color>
+      <SolidColorBrush x:Key="AkLine" Color="#D5DDE1" />
+      <Color x:Key="AkLineStrongColor">#7C8C95</Color>
+      <SolidColorBrush x:Key="AkLineStrong" Color="#7C8C95" />
+      <Color x:Key="AkInkColor">#0F1A1F</Color>
+      <SolidColorBrush x:Key="AkInk" Color="#0F1A1F" />
+      <Color x:Key="AkInkMutedColor">#4E5F67</Color>
+      <SolidColorBrush x:Key="AkInkMuted" Color="#4E5F67" />
+      <Color x:Key="AkInkFaintColor">#5F6E76</Color>
+      <SolidColorBrush x:Key="AkInkFaint" Color="#5F6E76" />
+      <Color x:Key="AkAccentColor">#B0156E</Color>
+      <SolidColorBrush x:Key="AkAccent" Color="#B0156E" />
+      <Color x:Key="AkAccentHoverColor">#951059</Color>
+      <SolidColorBrush x:Key="AkAccentHover" Color="#951059" />
+      <Color x:Key="AkAccentSoftColor">#F9E3EF</Color>
+      <SolidColorBrush x:Key="AkAccentSoft" Color="#F9E3EF" />
+      <Color x:Key="AkOnAccentColor">#FFFFFF</Color>
+      <SolidColorBrush x:Key="AkOnAccent" Color="#FFFFFF" />
+      <Color x:Key="AkInfoColor">#1A64A0</Color>
+      <SolidColorBrush x:Key="AkInfo" Color="#1A64A0" />
+      <Color x:Key="AkInfoSoftColor">#E1EEF8</Color>
+      <SolidColorBrush x:Key="AkInfoSoft" Color="#E1EEF8" />
+      <Color x:Key="AkOkColor">#1B7A4E</Color>
+      <SolidColorBrush x:Key="AkOk" Color="#1B7A4E" />
+      <Color x:Key="AkOkSoftColor">#E2F3EA</Color>
+      <SolidColorBrush x:Key="AkOkSoft" Color="#E2F3EA" />
+      <Color x:Key="AkWarnColor">#8A5A00</Color>
+      <SolidColorBrush x:Key="AkWarn" Color="#8A5A00" />
+      <Color x:Key="AkWarnSoftColor">#FBF0D6</Color>
+      <SolidColorBrush x:Key="AkWarnSoft" Color="#FBF0D6" />
+      <Color x:Key="AkDangerColor">#B3261E</Color>
+      <SolidColorBrush x:Key="AkDanger" Color="#B3261E" />
+      <Color x:Key="AkDangerSoftColor">#FBE4E1</Color>
+      <SolidColorBrush x:Key="AkDangerSoft" Color="#FBE4E1" />
+      <Color x:Key="AkOnDangerColor">#FFFFFF</Color>
+      <SolidColorBrush x:Key="AkOnDanger" Color="#FFFFFF" />
+      <Color x:Key="AkCodeColor">#14212A</Color>
+      <SolidColorBrush x:Key="AkCode" Color="#14212A" />
+      <Color x:Key="AkCodeInkColor">#D6E1E6</Color>
+      <SolidColorBrush x:Key="AkCodeInk" Color="#D6E1E6" />
+      <Color x:Key="AkCodeKeyColor">#F29AC9</Color>
+      <SolidColorBrush x:Key="AkCodeKey" Color="#F29AC9" />
+      <Color x:Key="AkScrimColor">#590F1A1F</Color>
+      <SolidColorBrush x:Key="AkScrim" Color="#590F1A1F" />
+      <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#EEF2F4" />
+      <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ButtonBorderBrush" Color="#7C8C95" />
+      <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#4E5F67" />
+      <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#7C8C95" />
+      <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#D5DDE1" />
+      <SolidColorBrush x:Key="ButtonForeground" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#5F6E76" />
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#B0156E" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#951059" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#951059" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#5F6E76" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#B0156E" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#951059" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#951059" />
+      <SolidColorBrush x:Key="ToggleButtonBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#EEF2F4" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#7C8C95" />
+      <SolidColorBrush x:Key="ToggleButtonForeground" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#B0156E" />
+      <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#B0156E" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#7C8C95" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4E5F67" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#B0156E" />
+      <SolidColorBrush x:Key="TextControlForeground" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5F6E76" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5F6E76" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5F6E76" />
+      <Color x:Key="TextControlSelectionHighlightColor">#B0156E</Color>
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#7C8C95" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4E5F67" />
+      <SolidColorBrush x:Key="ComboBoxForeground" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#D5DDE1" />
+      <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#4E5F67" />
+      <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#5F6E76" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#EEF2F4" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#EEF1F3" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#7C8C95" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#4E5F67" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#B0156E" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#951059" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#B0156E" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#951059" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#EEF2F4" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressed" Color="#F9E3EF" />
+      <SolidColorBrush x:Key="ListBoxItemForeground" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ListBoxItemForegroundPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ListBoxItemForegroundSelected" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ListBoxItemForegroundSelectedPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#4E5F67" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#B0156E" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#D5DDE1" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#EEF2F4" />
+      <SolidColorBrush x:Key="ToolTipBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#D5DDE1" />
+      <SolidColorBrush x:Key="ToolTipForeground" Color="#0F1A1F" />
+      <SolidColorBrush x:Key="ProgressBarForeground" Color="#B0156E" />
+      <SolidColorBrush x:Key="ProgressBarBackground" Color="#D5DDE1" />
+      <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#7C8C95" />
+      <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#B0156E" />
+      <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#F4F6F7" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <FontFamily x:Key="AkSans">avares://AgentKeel/Assets/Fonts#Instrument Sans</FontFamily>
+  <FontFamily x:Key="AkMono">avares://AgentKeel/Assets/Fonts#JetBrains Mono</FontFamily>
+  <CornerRadius x:Key="AkRadiusSm">4</CornerRadius>
+  <CornerRadius x:Key="AkRadiusMd">6</CornerRadius>
+  <CornerRadius x:Key="AkRadiusLg">10</CornerRadius>
+  <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+</ResourceDictionary>

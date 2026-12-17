@@ -1,0 +1,39 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:AgentKeel.App"
+             x:Class="AgentKeel.App.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Theme/Colors.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#E85AA8" RegionColor="#0D1417" BaseHigh="#E6EDF0" AltHigh="#0D1417" ErrorText="#FF7A59" />
+        <ColorPaletteResources x:Key="Light" Accent="#B0156E" RegionColor="#F4F6F7" BaseHigh="#0F1A1F" AltHigh="#FFFFFF" ErrorText="#B3261E" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="/Theme/Styles.axaml" />
+  </Application.Styles>
+
+  <TrayIcon.Icons>
+    <TrayIcons>
+      <TrayIcon Icon="/Assets/agentkeel.png" ToolTipText="AgentKeel" Clicked="TrayClicked">
+        <TrayIcon.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="{x:Static app:L.TrayOpen}" Click="TrayOpen" />
+            <NativeMenuItem Header="{x:Static app:LA.TrayAdd}" Click="TrayAdd" />
+            <NativeMenuItem Header="{x:Static app:L.TrayApply}" Click="TrayApply" />
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="{x:Static app:L.TrayQuit}" Click="TrayQuit" />
+          </NativeMenu>
+        </TrayIcon.Menu>
+      </TrayIcon>
+    </TrayIcons>
+  </TrayIcon.Icons>
+</Application>

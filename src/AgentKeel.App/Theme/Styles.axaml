@@ -1,0 +1,378 @@
+<!--
+  Styles of the AgentKeel design system (docs/design/README.md). Views use these classes instead of local sizes and colours:
+  text: display, title, section, strong, small, eyebrow, muted, faint, mono, label, hint
+  boxes: card, pane, sunken, notice(.error), dock(.pending), item, pill(.ok .warn .info .danger .accent .off), badge, code, chip
+  buttons: (default), accent, subtle, danger, link, icon; lists: ListBox.nav, ListBox.list
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource AkGround}" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInk}" />
+    <Setter Property="FontFamily" Value="{StaticResource AkSans}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <!-- Text -->
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="LineHeight" Value="34" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.4" />
+  </Style>
+  <Style Selector="TextBlock.title, SelectableTextBlock.title">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="LineHeight" Value="26" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.2" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.strong">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Run.strong">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.small, SelectableTextBlock.small">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LineHeight" Value="17" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.7" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInkFaint}" />
+  </Style>
+  <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource AkInkMuted}" />
+  </Style>
+  <Style Selector="Run.muted">
+    <Setter Property="Foreground" Value="{DynamicResource AkInkMuted}" />
+  </Style>
+  <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.faint">
+    <Setter Property="Foreground" Value="{DynamicResource AkInkFaint}" />
+  </Style>
+  <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource AkMono}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="TextBox.mono">
+    <Setter Property="FontFamily" Value="{StaticResource AkMono}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Run.mono">
+    <Setter Property="FontFamily" Value="{StaticResource AkMono}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style Selector="TextBlock.hint, SelectableTextBlock.hint">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LineHeight" Value="17" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInkMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,4,0,0" />
+  </Style>
+  <Style Selector="TextBlock.danger">
+    <Setter Property="Foreground" Value="{DynamicResource AkDanger}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.warn">
+    <Setter Property="Foreground" Value="{DynamicResource AkWarn}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.ok">
+    <Setter Property="Foreground" Value="{DynamicResource AkOk}" />
+  </Style>
+
+  <!-- Boxes -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource AkSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.card.flush">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Border.pane">
+    <Setter Property="Background" Value="{DynamicResource AkSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="24,20" />
+  </Style>
+  <Style Selector="Border.sunken">
+    <Setter Property="Background" Value="{DynamicResource AkSurfaceSunken}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="16,12" />
+  </Style>
+  <Style Selector="Border.warnbox">
+    <Setter Property="Background" Value="{DynamicResource AkWarnSoft}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.item">
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkLine}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="ContentPresenter:nth-child(1) > Border.item">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Border.notice">
+    <Setter Property="Background" Value="{DynamicResource AkInfoSoft}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="12,4,4,4" />
+    <Setter Property="MinHeight" Value="40" />
+  </Style>
+  <Style Selector="Border.notice.error">
+    <Setter Property="Background" Value="{DynamicResource AkDangerSoft}" />
+  </Style>
+  <Style Selector="Border.dock">
+    <Setter Property="MinHeight" Value="56" />
+    <Setter Property="Padding" Value="24,10" />
+    <Setter Property="Background" Value="{DynamicResource AkGround}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkLine}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="Border.dock.pending">
+    <Setter Property="Background" Value="{DynamicResource AkAccentSoft}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Border.pill">
+    <Setter Property="Background" Value="{DynamicResource AkSurfaceSunken}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="MinHeight" Value="22" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Border.pill > TextBlock">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInkMuted}" />
+  </Style>
+  <Style Selector="Border.pill.ok"><Setter Property="Background" Value="{DynamicResource AkOkSoft}" /></Style>
+  <Style Selector="Border.pill.ok > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AkOk}" /></Style>
+  <Style Selector="Border.pill.warn"><Setter Property="Background" Value="{DynamicResource AkWarnSoft}" /></Style>
+  <Style Selector="Border.pill.warn > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AkWarn}" /></Style>
+  <Style Selector="Border.pill.info"><Setter Property="Background" Value="{DynamicResource AkInfoSoft}" /></Style>
+  <Style Selector="Border.pill.info > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AkInfo}" /></Style>
+  <Style Selector="Border.pill.danger"><Setter Property="Background" Value="{DynamicResource AkDangerSoft}" /></Style>
+  <Style Selector="Border.pill.danger > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AkDanger}" /></Style>
+  <Style Selector="Border.pill.accent"><Setter Property="Background" Value="{DynamicResource AkAccentSoft}" /></Style>
+  <Style Selector="Border.pill.accent > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AkAccent}" /></Style>
+  <Style Selector="Border.pill.off">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkLineStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.badge">
+    <Setter Property="Background" Value="{DynamicResource AkWarn}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.badge > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource AkSidebar}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.code">
+    <Setter Property="Background" Value="{DynamicResource AkCode}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.code SelectableTextBlock, Border.code TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource AkCodeInk}" />
+    <Setter Property="FontFamily" Value="{StaticResource AkMono}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LineHeight" Value="19" />
+  </Style>
+  <Style Selector="Border.chip">
+    <Setter Property="Background" Value="{DynamicResource AkSurfaceSunken}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+  </Style>
+  <Style Selector="Border.chip.round">
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="Padding" Value="12,3" />
+  </Style>
+  <Style Selector="Border.chip > TextBlock">
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+
+  <!-- Buttons -->
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.subtle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.subtle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AkSurfaceHover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource AkAccent}" />
+    <Setter Property="Padding" Value="4,5" />
+  </Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource AkAccentHover}" />
+  </Style>
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource AkDanger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkDanger}" />
+    <Setter Property="Foreground" Value="{DynamicResource AkOnDanger}" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AkDanger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AkDanger}" />
+    <Setter Property="Foreground" Value="{DynamicResource AkOnDanger}" />
+    <Setter Property="Opacity" Value="0.9" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.cell">
+    <Setter Property="Width" Value="104" />
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Margin" Value="2,2" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.cell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+  <Style Selector="Border.cell">
+    <Setter Property="Width" Value="104" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Margin" Value="2,2" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="Border.colhead">
+    <Setter Property="Width" Value="104" />
+    <Setter Property="Margin" Value="2,0" />
+    <Setter Property="Padding" Value="2,6" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.colhead.drop">
+    <Setter Property="Background" Value="{DynamicResource AkAccentSoft}" />
+  </Style>
+
+  <!-- Segmented views (List / Matrix) -->
+  <Style Selector="ToggleButton.segment">
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <!-- Inputs -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+
+  <!-- Sidebar -->
+  <Style Selector="ListBox.nav">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInkMuted}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInk}" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.list ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AkSurfaceHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInk}" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AkAccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource AkInk}" />
+  </Style>
+  <Style Selector="ListBox.nav Border.bar">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Width" Value="3" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource AkAccent}" />
+    <Setter Property="Margin" Value="-12,0,9,0" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected Border.bar">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- Lists -->
+  <Style Selector="ListBox.list">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.list ListBoxItem">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Tabs -->
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="0,0,24,0" />
+  </Style>
+
+  <!-- Flyouts and tooltips -->
+  <Style Selector="ToolTip">
+    <Setter Property="FontFamily" Value="{StaticResource AkSans}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+</Styles>

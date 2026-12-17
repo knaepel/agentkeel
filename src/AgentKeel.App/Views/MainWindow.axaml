@@ -1,0 +1,145 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AgentKeel.App.ViewModels"
+        xmlns:v="using:AgentKeel.App.Views"
+        xmlns:app="using:AgentKeel.App"
+        x:Class="AgentKeel.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="AgentKeel"
+        Icon="/Assets/agentkeel.png"
+        Width="1280" Height="800" MinWidth="960" MinHeight="600">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:OverviewViewModel"><v:OverviewView /></DataTemplate>
+    <DataTemplate DataType="vm:ServersViewModel"><v:ServersView /></DataTemplate>
+    <DataTemplate DataType="vm:SkillsViewModel"><v:SkillsView /></DataTemplate>
+    <DataTemplate DataType="vm:AgentsViewModel"><v:AgentsView /></DataTemplate>
+    <DataTemplate DataType="vm:SecretsViewModel"><v:SecretsView /></DataTemplate>
+    <DataTemplate DataType="vm:ChatsPage"><v:ChatsView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+    <DataTemplate DataType="vm:ChangesViewModel"><v:ChangesView /></DataTemplate>
+    <DataTemplate DataType="vm:AddViewModel"><v:AddView /></DataTemplate>
+    <DataTemplate DataType="vm:LibraryViewModel"><v:LibraryView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Panel>
+    <Grid ColumnDefinitions="220,*" RowDefinitions="*,Auto">
+      <!-- Sidebar: the task pages, Settings apart at the bottom -->
+      <Border Grid.RowSpan="2" Background="{DynamicResource AkSidebar}" Padding="8,16,8,12">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,0,20">
+            <Image Source="/Assets/agentkeel.png" Width="28" Height="28" />
+            <TextBlock Text="AgentKeel" FontSize="17" FontWeight="SemiBold" LetterSpacing="-0.2" VerticalAlignment="Center" />
+          </StackPanel>
+          <ListBox DockPanel.Dock="Bottom" Classes="nav" ItemsSource="{Binding Lower}" SelectedItem="{Binding SelectedNav}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavItem">
+                <StackPanel Orientation="Horizontal">
+                  <Border Classes="bar" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <ListBox Classes="nav" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedNav}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavItem">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Classes="badge" IsVisible="{Binding HasBadge}">
+                    <TextBlock Text="{Binding Badge}" />
+                  </Border>
+                  <Border Classes="bar" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <!-- Page, with a one-line notice above it -->
+      <DockPanel Grid.Column="1" Margin="24,20,24,0">
+        <Border DockPanel.Dock="Top" Classes="notice" Classes.error="{Binding NoticeIsError}" Margin="0,0,0,12"
+                IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="✕" Classes="subtle icon" ToolTip.Tip="{x:Static app:L.Close}" Command="{Binding CloseNoticeCommand}" />
+            <TextBlock DockPanel.Dock="Left" Text="!" FontWeight="Bold" Foreground="{DynamicResource AkDanger}" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding NoticeIsError}" />
+            <TextBlock DockPanel.Dock="Left" Text="✓" FontWeight="Bold" Foreground="{DynamicResource AkInfo}" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding !NoticeIsError}" />
+            <SelectableTextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+        <ContentControl Content="{Binding CurrentPage}" Margin="0,0,0,16" />
+      </DockPanel>
+
+      <!-- Changes dock: calm when the agents match the catalog, tinted when changes wait -->
+      <Border Grid.Column="1" Grid.Row="1" Classes="dock" Classes.pending="{Binding HasPending}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <Button Content="{x:Static app:L.Undo}" Classes="subtle" IsVisible="{Binding CanUndo}" Command="{Binding UndoCommand}" />
+            <Button Content="{x:Static app:L.Review}" IsVisible="{Binding HasPending}" Command="{Binding ReviewCommand}" />
+            <Button Content="{x:Static app:L.ApplyNow}" Classes="accent" IsVisible="{Binding HasPending}" Command="{Binding ApplyCommand}" />
+            <Button Content="↻" Classes="subtle icon" ToolTip.Tip="{x:Static app:L.Refresh}" Command="{Binding RefreshCommand}" />
+          </StackPanel>
+          <!-- A DockPanel, not a horizontal StackPanel, so a long message wraps instead of running under the buttons -->
+          <DockPanel VerticalAlignment="Center" Margin="0,0,8,0">
+            <TextBlock DockPanel.Dock="Left" Text="✓" FontWeight="Bold" Foreground="{DynamicResource AkOk}" IsVisible="{Binding IsUpToDate}"
+                       VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBlock Text="{Binding PendingText}" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Classes.muted="{Binding !HasPending}" Classes.strong="{Binding HasPending}" />
+          </DockPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Dialog over a scrim -->
+    <Border IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}" Background="{DynamicResource AkScrim}">
+      <Border DataContext="{Binding Dialog}" x:DataType="vm:DialogViewModel" Background="{DynamicResource AkSurface}"
+              BorderBrush="{DynamicResource AkLine}" BorderThickness="1" BoxShadow="0 24 64 0 #66000000"
+              CornerRadius="10" Padding="24" MaxWidth="560" MinWidth="440" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding Title}" Classes="title" />
+          <!-- Release notes and long explanations scroll instead of pushing the buttons off the window. -->
+          <ScrollViewer MaxHeight="360" IsVisible="{Binding HasMessage}">
+            <SelectableTextBlock Text="{Binding Message}" Classes="muted" TextWrapping="Wrap" />
+          </ScrollViewer>
+          <Border Classes="sunken" IsVisible="{Binding HasCode}">
+            <SelectableTextBlock Text="{Binding Code}" Classes="mono" FontSize="18" LetterSpacing="1" />
+          </Border>
+          <ItemsControl ItemsSource="{Binding Fields}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DialogField">
+                <StackPanel Margin="0,0,0,8">
+                  <TextBlock Text="{Binding Label}" Classes="label" />
+                  <TextBox Text="{Binding Value}" PasswordChar="{Binding Mask}" IsVisible="{Binding IsText}" PlaceholderText="{Binding Hint}" />
+                  <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Value}" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{Binding Choices}" IsVisible="{Binding HasChoices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DialogChoice">
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,8" Padding="12,10"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChooseCommand}" CommandParameter="{Binding}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Hint}" Classes="small muted" FontWeight="Normal" IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="danger" Text="{Binding Error, StringFormat='! {0}'}"
+                     IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="{Binding CancelText}" Classes="subtle" IsVisible="{Binding HasCancel}"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelDialogCommand}" />
+            <Button Content="{Binding ConfirmText}" IsVisible="{Binding ShowConfirm}" Classes="accent" IsDefault="True"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ConfirmDialogCommand}" />
+            <Button Content="{Binding ConfirmText}" IsVisible="{Binding ShowDanger}" Classes="danger"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ConfirmDialogCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</Window>

@@ -1,0 +1,130 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentKeel.App.ViewModels"
+             xmlns:app="using:AgentKeel.App"
+             x:Class="AgentKeel.App.Views.SkillsView"
+             x:DataType="vm:SkillsViewModel">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <ToggleButton Content="{x:Static app:L.MatrixView}" IsChecked="{Binding IsMatrix}" />
+        <Button Content="{x:Static app:LA.CheckUpdates}" Command="{Binding CheckUpdatesCommand}" />
+        <Button Content="{x:Static app:L.NewSkill}" Command="{Binding AskNewCommand}" />
+        <Button Content="{x:Static app:LA.AddButton}" Classes="accent" ToolTip.Tip="{x:Static app:LA.AddTip}"
+                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAddCommand}" />
+      </StackPanel>
+      <TextBlock Classes="display" Text="{x:Static app:L.NavSkills}" />
+    </DockPanel>
+
+    <Panel>
+    <!-- Nothing yet: say what belongs here and how it gets here -->
+    <StackPanel IsVisible="{Binding !Items.Count}" Spacing="8" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <TextBlock Classes="section" Text="{x:Static app:L.EmptySkills}" HorizontalAlignment="Center" />
+      <TextBlock Classes="muted" Text="{x:Static app:L.EmptySkillsText}" TextWrapping="Wrap" TextAlignment="Center" />
+      <Button Content="{x:Static app:LA.AddButton}" Classes="accent" HorizontalAlignment="Center" Margin="0,8,0,0"
+              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAddCommand}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="288,16,*" IsVisible="{Binding IsList}">
+      <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Classes="list">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SkillListItem">
+            <Panel>
+              <TextBlock Text="{Binding Heading}" IsVisible="{Binding IsHeader}" Classes="eyebrow" Margin="0,10,0,0" />
+              <DockPanel IsVisible="{Binding IsSkill}">
+                <Border DockPanel.Dock="Right" Classes="pill" Background="{Binding BadgeBackground}" IsVisible="{Binding HasBadge}">
+                  <TextBlock Text="{Binding Badge}" Foreground="{Binding BadgeForeground}" />
+                </Border>
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </DockPanel>
+            </Panel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Border Grid.Column="2" Classes="pane" IsVisible="{Binding HasDetail}">
+        <ScrollViewer>
+          <StackPanel Spacing="14">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <Button Content="{x:Static app:L.OpenSkillFile}" Command="{Binding OpenSkillFileCommand}" />
+                <Button Content="⋯" Classes="icon" ToolTip.Tip="{x:Static app:L.MoreActions}" IsVisible="{Binding DetailInCatalog}">
+                  <Button.Flyout>
+                    <MenuFlyout>
+                      <MenuItem Header="{x:Static app:L.MoveToGroup}" Command="{Binding AskMoveCommand}" />
+                      <MenuItem Header="{x:Static app:L.ShowInFolder}" Command="{Binding ShowFolderCommand}" />
+                      <MenuItem Header="{x:Static app:L.Delete}" Command="{Binding AskDeleteCommand}" />
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </StackPanel>
+              <StackPanel Spacing="2">
+                <SelectableTextBlock Text="{Binding DetailTitle}" Classes="title" FontFamily="{StaticResource AkMono}" />
+                <TextBlock Text="{Binding DetailGroup}" Classes="muted" />
+              </StackPanel>
+            </DockPanel>
+            <Border Classes="notice error" IsVisible="{Binding HasProblem}" Padding="12,8">
+              <TextBlock Text="{Binding DetailProblem}" TextWrapping="Wrap" />
+            </Border>
+            <Border Classes="sunken">
+              <SelectableTextBlock Text="{Binding DetailDescription}" TextWrapping="Wrap" />
+            </Border>
+            <TextBlock Text="{Binding DetailScopeHint}" Classes="muted" />
+            <TextBlock Text="{Binding DetailLinks}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DetailSeenBy}" Classes="muted" />
+            <Button Content="{x:Static app:L.TakeIntoCatalog}" Classes="accent" IsVisible="{Binding DetailIsLocal}" Command="{Binding AskTakeIntoCatalogCommand}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <Border Classes="card" Padding="16,8,16,12" IsVisible="{Binding IsMatrix}">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{x:Static app:L.SkillColumn}" Width="220" Classes="eyebrow" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding Columns}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Classes="colhead">
+                    <TextBlock Text="{Binding}" Classes="small muted" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SkillRow">
+                <Panel>
+                  <StackPanel Orientation="Horizontal" IsVisible="{Binding IsHeader}" Spacing="10" Margin="0,14,0,4">
+                    <TextBlock Text="{Binding Heading}" Classes="eyebrow" />
+                    <TextBlock Text="{Binding Note}" Classes="small faint" FontFamily="{StaticResource AkMono}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" IsVisible="{Binding IsSkill}">
+                    <TextBlock Text="{Binding Name}" Width="220" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <ItemsControl ItemsSource="{Binding Cells}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SkillCell">
+                          <Border Classes="cell" Background="{Binding Background}" ToolTip.Tip="{Binding Tooltip}">
+                            <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+    </Panel>
+  </DockPanel>
+</UserControl>

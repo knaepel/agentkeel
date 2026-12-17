@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AgentKeel.App.ViewModels"
+             xmlns:app="using:AgentKeel.App"
+             x:Class="AgentKeel.App.Views.ChangesView"
+             x:DataType="vm:ChangesViewModel">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="display" Text="{x:Static app:L.NavChanges}" Margin="0,0,0,8" />
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static app:L.ChangesIntro}" Classes="muted" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,0,16" />
+    <Border DockPanel.Dock="Top" Classes="card" IsVisible="{Binding !HasChanges}">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Border Classes="pill ok"><TextBlock Text="✓" /></Border>
+        <TextBlock Text="{x:Static app:L.NothingPending}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Files}" Margin="0,0,16,8">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ChangeFile">
+            <Border Classes="card flush" Margin="0,0,0,12">
+              <StackPanel>
+                <Border Background="{DynamicResource AkSurfaceHover}" CornerRadius="10,10,0,0" Padding="16,10">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{x:Static app:L.ShowInFolder}" Classes="link"
+                            IsVisible="{Binding Path, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Command="{Binding $parent[UserControl].((vm:ChangesViewModel)DataContext).OpenFileCommand}" CommandParameter="{Binding}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" Classes="strong" />
+                      <TextBlock Text="{Binding ShortPath}" Classes="mono faint" FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Lines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChangeLine">
+                      <Border BorderBrush="{DynamicResource AkLine}" BorderThickness="0,1,0,0" Padding="16,10">
+                        <StackPanel Spacing="8">
+                          <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsConflict}">
+                              <Button Content="{x:Static app:L.TakeIntoCatalog}" IsVisible="{Binding CanAdopt}"
+                                      Command="{Binding $parent[UserControl].((vm:ChangesViewModel)DataContext).AdoptCommand}" CommandParameter="{Binding}" />
+                              <Button Content="{x:Static app:L.OverwriteWithCatalog}"
+                                      Command="{Binding $parent[UserControl].((vm:ChangesViewModel)DataContext).OverwriteCommand}" CommandParameter="{Binding}" />
+                            </StackPanel>
+                            <Border DockPanel.Dock="Left" Classes="pill" Background="{Binding MarkBackground}" BorderBrush="{Binding MarkBorder}" BorderThickness="1" MinWidth="26" Margin="0,0,12,0">
+                              <TextBlock Text="{Binding Mark}" Foreground="{Binding MarkForeground}" HorizontalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding Name}" Classes="strong" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Text}" Classes="muted" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                          </DockPanel>
+                          <Border Classes="code" IsVisible="{Binding HasDetails}" Margin="38,0,0,0" Padding="12,10">
+                            <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" />
+                          </Border>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
