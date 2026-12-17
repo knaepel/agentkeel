@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.4.0 - 2026-12-17 14:44
+
 ### Added
 
 - AgentKeel tells you when a new version is released. The Overview and Settings show it with **What's new…**: the changes since the version you have, and a link to the download. It reads the list of releases on GitHub once a day, sends nothing about your machine, and can be switched off under Settings. `keel update` does the same check.
