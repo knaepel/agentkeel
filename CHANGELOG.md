@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.4.1 - 2026-12-17 15:11
+
 ### Fixed
 
 - Two servers that run the same program for different accounts or instances, such as one mail server per mailbox, are no longer reported as "look like the same server".
