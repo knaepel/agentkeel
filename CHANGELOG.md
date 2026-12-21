@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Grok CLI now uses the registered OAuth client and callback port from the catalog when a server requires them.
+- Grok CLI on Linux now receives `DBUS_SESSION_BUS_ADDRESS` and `XDG_RUNTIME_DIR` for vault-backed MCP servers so `keel-run` can reach the desktop Secret Service instead of failing with an X11 D-Bus autolaunch error.
+
 ## 0.5.0 - 2026-12-21 11:07
 
 ### Added

@@ -16,6 +16,7 @@ public class OAuthClientTests
     [InlineData("codex")]
     [InlineData("opencode")]
     [InlineData("vibe")]
+    [InlineData("grok")]
     public void Plan_ClientAddedToCatalog_UpdatesTheEntryOnce(string agentId)
     {
         // Arrange
@@ -39,6 +40,7 @@ public class OAuthClientTests
     [InlineData("codex")]
     [InlineData("opencode")]
     [InlineData("vibe")]
+    [InlineData("grok")]
     public void Plan_ClientOnlyInTheAgent_IsLeftAlone(string agentId)
     {
         // Arrange
@@ -58,6 +60,7 @@ public class OAuthClientTests
     [InlineData("codex")]
     [InlineData("opencode")]
     [InlineData("vibe")]
+    [InlineData("grok")]
     public void Plan_AgentHasItsOwnOtherClient_IsConflict(string agentId)
     {
         // Arrange
@@ -77,6 +80,7 @@ public class OAuthClientTests
     [InlineData("codex")]
     [InlineData("opencode")]
     [InlineData("vibe")]
+    [InlineData("grok")]
     public void Plan_CatalogChangesTheClientItWrote_Updates(string agentId)
     {
         // Arrange
