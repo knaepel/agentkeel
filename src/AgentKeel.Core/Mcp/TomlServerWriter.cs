@@ -70,10 +70,9 @@ internal static partial class TomlServerWriter
                 continue;
             }
 
-            var key = KeyLine().Match(line);
-            var comment = line.TrimStart().StartsWith('#');
+            var key = AssignmentRoot().Match(line);
             keepContinuation = subTable is null
-                ? comment || (key.Success && !managedKeys.Contains(key.Groups[1].Value))
+                ? !string.IsNullOrWhiteSpace(line) && (!key.Success || !managedKeys.Contains(Unquote(key.Groups[1].Value)))
                 : !managedSubTables.Contains(subTable);
             if (keepContinuation)
             {
@@ -128,6 +127,10 @@ internal static partial class TomlServerWriter
 
     [GeneratedRegex(@"^\s*\[\[?[^\]]+\]\]?\s*(#.*)?$")]
     private static partial Regex AnyHeader();
+
+    // A dotted assignment belongs to its first key. Dots inside quoted keys are literal.
+    [GeneratedRegex("""^\s*("(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)\s*[.=]""")]
+    private static partial Regex AssignmentRoot();
 
     [GeneratedRegex(@"^\s*([A-Za-z0-9_-]+)\s*=")]
     internal static partial Regex KeyLine();

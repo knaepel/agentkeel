@@ -38,6 +38,27 @@ public class FormatTests
             read.Select(s => s.DefinitionKey()).Order());
     }
 
+    [Theory]
+    [InlineData("codex")]
+    [InlineData("grok")]
+    public void Toml_update_preserves_unknown_quoted_and_dotted_keys(string agentId)
+    {
+        var format = KnownAgents.Core.Single(a => a.Id == agentId).Format;
+        const string content = """
+            [mcp_servers.files]
+            "command" = "old"
+            env.MODE = "slow"
+            "custom.option" = 42
+            vendor.option = true
+            """;
+
+        var written = format.Write(content, [Stdio], []);
+
+        Assert.Contains("\"custom.option\" = 42", written);
+        Assert.Contains("vendor.option = true", written);
+        Assert.True(Assert.Single(format.Read(written)).Satisfies(Stdio));
+    }
+
     [Fact]
     public void ClaudeCode_Write_KeepsUnrelatedKeysAndServers()
     {
