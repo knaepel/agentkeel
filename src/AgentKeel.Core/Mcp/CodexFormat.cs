@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 using Tomlyn.Model;
 
@@ -90,50 +89,7 @@ public sealed partial class CodexFormat : IMcpConfigFormat
             lines.Add("enabled = false");
         }
 
-        var preservedKeys = preserved.TakeWhile(l => !TomlServerWriter.Header().IsMatch(l)).Select(l => l.TrimEnd('\r', '\n')).ToList();
-        var preservedTables = preserved.SkipWhile(l => !TomlServerWriter.Header().IsMatch(l)).Select(l => l.TrimEnd('\r', '\n')).ToList();
-        if (server.OAuthClient is { } client && server.Transport != McpTransport.Stdio)
-        {
-            SetOAuthClient(server.Name, client, preservedKeys, preservedTables);
-        }
-        lines.AddRange(preservedKeys.Where(l => l.Trim().Length > 0));
-        var tables = string.Join("\n", preservedTables).Trim();
-        return string.Join("\n", lines) + (tables.Length > 0 ? "\n\n" + tables : string.Empty);
-    }
-
-    /// <summary>Puts the client into the server's <c>oauth</c> table and keeps the other keys of that table.</summary>
-    private static void SetOAuthClient(string name, OAuthClient client, List<string> keys, List<string> tables)
-    {
-        if (keys.Any(l => TomlServerWriter.KeyLine().Match(l) is { Success: true } key && key.Groups[1].Value == "oauth"))
-        {
-            throw new McpConfigException($"Server '{name}' has an inline oauth table; AgentKeel only updates a [mcp_servers.{Toml.Key(name)}.oauth] table. Rewrite it by hand.");
-        }
-
-        var header = tables.FindIndex(l => TomlServerWriter.Header().Match(l) is { Success: true } match && match.Groups["rest"].Value.TrimStart('.').Trim() == "oauth");
-        if (header < 0)
-        {
-            if (tables.Count > 0)
-            {
-                tables.Add(string.Empty);
-            }
-            header = tables.Count;
-            tables.Add($"[mcp_servers.{Toml.Key(name)}.oauth]");
-        }
-
-        for (var i = header + 1; i < tables.Count && !tables[i].TrimStart().StartsWith('['); i++)
-        {
-            if (TomlServerWriter.KeyLine().Match(tables[i]) is { Success: true } key && key.Groups[1].Value is "client_id" or "callback_port")
-            {
-                tables.RemoveAt(i--);
-            }
-        }
-
-        List<string> managed = [$"client_id = {Toml.String(client.ClientId)}"];
-        if (client.CallbackPort is { } port)
-        {
-            managed.Add(string.Create(CultureInfo.InvariantCulture, $"callback_port = {port}"));
-        }
-        tables.InsertRange(header + 1, managed);
+        return TomlServerWriter.FinishSection(server, lines, preserved, "client_id", "callback_port");
     }
 
     private static OAuthClient? ParseOAuthClient(TomlTable entry) =>

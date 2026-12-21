@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Tomlyn.Model;
@@ -96,6 +97,58 @@ internal static partial class TomlServerWriter
             throw new McpConfigException("Cannot safely remove an MCP server outside a supported TOML table.");
         }
         return written;
+    }
+
+    /// <summary>Keeps unrelated options and updates only the registered client fields for this format.</summary>
+    internal static string FinishSection(McpServer server, List<string> lines, List<string> preserved,
+        string idKey, string portKey)
+    {
+        var preservedKeys = preserved.TakeWhile(l => !Header().IsMatch(l)).Select(l => l.TrimEnd('\r', '\n')).ToList();
+        var preservedTables = preserved.SkipWhile(l => !Header().IsMatch(l)).Select(l => l.TrimEnd('\r', '\n')).ToList();
+        if (server.OAuthClient is { } client && server.Transport != McpTransport.Stdio)
+        {
+            SetOAuthClient(server.Name, client, preservedKeys, preservedTables, idKey, portKey);
+        }
+        lines.AddRange(preservedKeys.Where(l => l.Trim().Length > 0));
+        var tables = string.Join("\n", preservedTables).Trim();
+        return string.Join("\n", lines) + (tables.Length > 0 ? "\n\n" + tables : string.Empty);
+    }
+
+    /// <summary>Puts the client into the server's <c>oauth</c> table and keeps the other keys of that table.</summary>
+    private static void SetOAuthClient(string name, OAuthClient client, List<string> keys, List<string> tables,
+        string idKey, string portKey)
+    {
+        if (keys.Any(l => AssignmentRoot().Match(l) is { Success: true } key && Unquote(key.Groups[1].Value) == "oauth"))
+        {
+            throw new McpConfigException($"Server '{name}' has an inline oauth table; AgentKeel only updates a [mcp_servers.{Toml.Key(name)}.oauth] table. Rewrite it by hand.");
+        }
+
+        var header = tables.FindIndex(l => Header().Match(l) is { Success: true } match && match.Groups["rest"].Value.TrimStart('.').Trim() == "oauth");
+        if (header < 0)
+        {
+            if (tables.Count > 0)
+            {
+                tables.Add(string.Empty);
+            }
+            header = tables.Count;
+            tables.Add($"[mcp_servers.{Toml.Key(name)}.oauth]");
+        }
+
+        for (var i = header + 1; i < tables.Count && !tables[i].TrimStart().StartsWith('['); i++)
+        {
+            if (KeyLine().Match(tables[i]) is { Success: true } key &&
+                (key.Groups[1].Value == idKey || key.Groups[1].Value == portKey))
+            {
+                tables.RemoveAt(i--);
+            }
+        }
+
+        List<string> managed = [$"{idKey} = {Toml.String(client.ClientId)}"];
+        if (client.CallbackPort is { } port)
+        {
+            managed.Add(string.Create(CultureInfo.InvariantCulture, $"{portKey} = {port}"));
+        }
+        tables.InsertRange(header + 1, managed);
     }
 
     private static List<string> Preserve(Dictionary<string, List<string>> preserved, string name)

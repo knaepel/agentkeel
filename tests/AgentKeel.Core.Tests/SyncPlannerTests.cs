@@ -164,19 +164,29 @@ public class SyncPlannerTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Plan_GrokVaultServers_UseLauncher(bool remote)
+    [InlineData(HostPlatform.Linux, false, true)]
+    [InlineData(HostPlatform.Linux, true, true)]
+    [InlineData(HostPlatform.MacOS, false, false)]
+    [InlineData(HostPlatform.Windows, false, false)]
+    public void Plan_GrokVaultServers_ForwardSessionBusOnLinux(HostPlatform platform, bool remote, bool forwardsBus)
     {
+        var env = platform switch
+        {
+            HostPlatform.MacOS => TestData.Mac(),
+            HostPlatform.Windows => TestData.Windows(),
+            _ => TestData.Linux(("DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus"), ("XDG_RUNTIME_DIR", "/run/user/1000")),
+        };
         var server = TestData.VaultServer(remote);
         var plan = SyncPlanner.Plan("grok", Snapshot(KnownAgents.Grok), [Entry(server)],
-            new Dictionary<string, string>(), new SecretDelivery("/opt/keel-run", TestData.Linux()));
+            new Dictionary<string, string>(), new SecretDelivery("/opt/keel-run", env));
 
         var config = KnownAgents.Grok.Format.Write(null, [Assert.Single(plan.Changes).After!], []);
 
         var launcher = Assert.Single(KnownAgents.Grok.Format.Read(config));
         Assert.Equal("/opt/keel-run", launcher.Command);
         Assert.Equal([server.Name], launcher.Args);
+        Assert.Equal(forwardsBus, config.Contains("DBUS_SESSION_BUS_ADDRESS = \"${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/1000/bus}\"", StringComparison.Ordinal));
+        Assert.Equal(forwardsBus, config.Contains("XDG_RUNTIME_DIR = \"${XDG_RUNTIME_DIR:-/run/user/1000}\"", StringComparison.Ordinal));
         Assert.DoesNotContain("vault:", config, StringComparison.Ordinal);
     }
 
@@ -206,6 +216,7 @@ public class SyncPlannerTests
     [InlineData("claude-code")]
     [InlineData("codex")]
     [InlineData("opencode")]
+    [InlineData("grok")]
     public void Plan_OAuthServerWrittenByAgentKeel_StaysInSync(string agentId)
     {
         var agent = KnownAgents.All.Single(a => a.Id == agentId);

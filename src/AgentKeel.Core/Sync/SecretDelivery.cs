@@ -58,6 +58,19 @@ public sealed class SecretDelivery(string? keelRunPath, HostEnvironment env)
                 launcherEnv["XDG_RUNTIME_DIR"] = xdg;
             }
         }
+        if (agent == KnownAgents.Grok && env.Platform == HostPlatform.Linux)
+        {
+            // Grok's daemon spawns stdio servers with only HOME, LOGNAME, PATH, SHELL, TERM
+            // and USER. Forward from Grok's environment with the current session as fallback.
+            if (env.Variable("DBUS_SESSION_BUS_ADDRESS") is { } dbus)
+            {
+                launcherEnv["DBUS_SESSION_BUS_ADDRESS"] = $"${{DBUS_SESSION_BUS_ADDRESS:-{dbus}}}";
+            }
+            if (env.Variable("XDG_RUNTIME_DIR") is { } xdg)
+            {
+                launcherEnv["XDG_RUNTIME_DIR"] = $"${{XDG_RUNTIME_DIR:-{xdg}}}";
+            }
+        }
 
         if (server.Transport == McpTransport.Stdio)
         {

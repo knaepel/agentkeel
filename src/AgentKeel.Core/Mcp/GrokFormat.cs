@@ -9,7 +9,7 @@ public sealed class GrokFormat : IMcpConfigFormat
     private static readonly HashSet<string> ManagedSubTables = ["env", "headers"];
     private const string Disabled = "disabled_mcp_servers";
 
-    public AgentCapabilities Capabilities { get; } = new() { EnabledFlag = true, VariableReferences = false };
+    public AgentCapabilities Capabilities { get; } = new() { EnabledFlag = true, PreRegisteredOAuthClient = true };
 
     public IReadOnlyList<McpServer> Read(string content)
     {
@@ -39,10 +39,24 @@ public sealed class GrokFormat : IMcpConfigFormat
                     : Toml.Text(entry, "type") == "sse" ? McpTransport.Sse : McpTransport.Http,
                 Url = url,
                 Headers = Toml.Map(entry, "headers"),
+                UsesOAuth = entry.ContainsKey("oauth") || entry.ContainsKey("oauth_client_id"),
+                OAuthClient = ParseOAuthClient(entry),
                 Enabled = !disabled.Contains(name) && (!entry.TryGetValue("enabled", out var enabled) || enabled is not false),
             });
         }
         return result;
+    }
+
+    /// <summary>Grok gives the legacy top-level client ID precedence over the whole OAuth table.</summary>
+    private static OAuthClient? ParseOAuthClient(TomlTable entry)
+    {
+        if (Toml.Text(entry, "oauth_client_id") is { } legacy)
+        {
+            return new OAuthClient(legacy);
+        }
+        return entry.TryGetValue("oauth", out var value) && value is TomlTable oauth && Toml.Text(oauth, "clientId") is { } id
+            ? new OAuthClient(id, Toml.Number(oauth, "callbackPort"))
+            : null;
     }
 
     public string Write(string? content, IReadOnlyCollection<McpServer> upsert, IReadOnlyCollection<string> remove)
@@ -117,7 +131,12 @@ public sealed class GrokFormat : IMcpConfigFormat
             }
         }
         lines.Add(server.Enabled ? "enabled = true" : "enabled = false");
-        lines.AddRange(preserved.Select(line => line.TrimEnd('\r', '\n')));
-        return string.Join("\n", lines);
+        if (server.OAuthClient is not null && server.Transport != McpTransport.Stdio &&
+            preserved.TakeWhile(line => !TomlServerWriter.Header().IsMatch(line))
+                .Any(line => TomlServerWriter.KeyLine().Match(line).Groups[1].Value == "oauth_client_id"))
+        {
+            throw new McpConfigException($"Server '{server.Name}' has a legacy oauth_client_id that overrides the OAuth table.");
+        }
+        return TomlServerWriter.FinishSection(server, lines, preserved, "clientId", "callbackPort");
     }
 }
