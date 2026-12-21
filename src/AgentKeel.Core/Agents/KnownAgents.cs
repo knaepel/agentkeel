@@ -1,5 +1,6 @@
 using AgentKeel.Core.Environment;
 using AgentKeel.Core.Mcp;
+using AgentKeel.Core.Skills;
 
 namespace AgentKeel.Core.Agents;
 
@@ -58,7 +59,14 @@ public static class KnownAgents
         env => [env.Combine(env.Variable("VIBE_HOME") ?? env.Combine(env.Home, ".vibe"), "config.toml")],
         new VibeFormat());
 
-    public static IReadOnlyList<AgentDefinition> Core { get; } = [ClaudeCode, ClaudeDesktop, Codex, OpenCode, Pi, Vibe];
+    public static readonly AgentDefinition Grok = new(
+        "grok",
+        "Grok CLI",
+        env => [env.Combine(SkillLocations.GrokHome(env), "config.toml")],
+        new GrokFormat(),
+        InstallMarkers: env => [SkillLocations.GrokHome(env)]);
+
+    public static IReadOnlyList<AgentDefinition> Core { get; } = [ClaudeCode, ClaudeDesktop, Codex, OpenCode, Pi, Vibe, Grok];
 
     /// <summary>Core agents plus further clients (shown only when installed).</summary>
     public static IReadOnlyList<AgentDefinition> All { get; } = [.. Core, .. OtherClients.All];

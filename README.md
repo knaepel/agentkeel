@@ -29,7 +29,7 @@ AgentKeel ends that. You describe each server and skill **once**, in a catalog t
 ## What it does
 
 - **Add anything a README says.** Paste an install command, a JSON or TOML snippet, a Cursor or VS Code install link, a URL, an npm package or a GitHub repository. AgentKeel recognises it offline, fills in the server and asks only for the tokens it still needs. Or browse Docker's MCP catalog, the MCP Registry and skills.sh in the built-in library.
-- **One catalog, every agent.** Claude Code, Claude Desktop, Codex / ChatGPT, OpenCode, pi and Mistral Vibe are kept in sync; Cursor, VS Code, Gemini CLI, Windsurf, Zed and more join with one click.
+- **One catalog, every agent.** Claude Code, Claude Desktop, Codex / ChatGPT, OpenCode, pi, Mistral Vibe and Grok CLI are kept in sync; Cursor, VS Code, Gemini CLI, Windsurf, Zed and more join with one click.
 - **See drift before it bites.** A matrix of every server × every agent marks what is up to date, what differs and what was edited by hand. Hand edits become conflicts you resolve, never something AgentKeel overwrites silently.
 - **Review, then apply.** Edits land in the catalog first. The bar at the bottom says how many changes wait; **Review** shows them per file, **Apply now** writes them, with a backup of every file and **Undo**.
 - **Tokens stay out of agent files.** Secrets live in an encrypted vault. Agents start servers through `keel-run`, which adds the secrets at launch.
@@ -152,7 +152,7 @@ Skills follow the [Agent Skills](https://agentskills.io) format. `common` skills
 
 | Agent | Sync |
 | --- | --- |
-| Claude Code, Claude Desktop, Codex CLI / ChatGPT desktop app, OpenCode, pi, Mistral Vibe | always |
+| Claude Code, Claude Desktop, Codex CLI / ChatGPT desktop app, OpenCode, pi, Mistral Vibe, Grok CLI | always |
 | Cursor, VS Code (Copilot), Gemini CLI, JetBrains Junie, Windsurf, Kiro, LM Studio, Zed, Cline, Roo Code, Amp | shown once installed; synced after **Start syncing** under **Agents** |
 
 Claude Desktop takes local servers only; remote ones are added through its Connectors. Connectors in the ChatGPT and claude.ai web apps live in the cloud and are out of reach. Goose and Continue (YAML) are not supported. File locations and how each was verified: [docs/agents.md](docs/agents.md).

@@ -23,6 +23,7 @@ flowchart LR
     OC[OpenCode]
     PI[pi]
     MV[Mistral Vibe]
+    GK[Grok CLI]
   end
   Shared <--> Core
   Core -- writes --> Agents

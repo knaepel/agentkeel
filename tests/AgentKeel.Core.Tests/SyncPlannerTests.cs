@@ -164,6 +164,23 @@ public class SyncPlannerTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Plan_GrokVaultServers_UseLauncher(bool remote)
+    {
+        var server = TestData.VaultServer(remote);
+        var plan = SyncPlanner.Plan("grok", Snapshot(KnownAgents.Grok), [Entry(server)],
+            new Dictionary<string, string>(), new SecretDelivery("/opt/keel-run", TestData.Linux()));
+
+        var config = KnownAgents.Grok.Format.Write(null, [Assert.Single(plan.Changes).After!], []);
+
+        var launcher = Assert.Single(KnownAgents.Grok.Format.Read(config));
+        Assert.Equal("/opt/keel-run", launcher.Command);
+        Assert.Equal([server.Name], launcher.Args);
+        Assert.DoesNotContain("vault:", config, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(HostPlatform.Linux, true)]
     [InlineData(HostPlatform.MacOS, false)]
     [InlineData(HostPlatform.Windows, false)]

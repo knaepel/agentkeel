@@ -1,5 +1,7 @@
 using AgentKeel.Core.Agents;
 using AgentKeel.Core.Environment;
+using AgentKeel.Core.Sync;
+using AgentKeel.Core.Skills;
 
 namespace AgentKeel.Core.Tests;
 
@@ -24,7 +26,30 @@ public class KnownAgentsTests
         { "vibe", TestData.Mac(), "/Users/alex/.vibe/config.toml" },
         { "vibe", TestData.Windows(), @"C:\Users\alex\.vibe\config.toml" },
         { "vibe", TestData.Linux(("VIBE_HOME", "/opt/vibe")), "/opt/vibe/config.toml" },
+        { "grok", TestData.Linux(), "/home/alex/.grok/config.toml" },
+        { "grok", TestData.Mac(), "/Users/alex/.grok/config.toml" },
+        { "grok", TestData.Windows(), @"C:\Users\alex\.grok\config.toml" },
+        { "grok", TestData.Linux(("GROK_HOME", "/opt/grok")), "/opt/grok/config.toml" },
     };
+
+    public static TheoryData<HostEnvironment, string, string> GrokPaths => new()
+    {
+        { TestData.Linux(("GROK_HOME", "/opt/grok")), "/opt/grok/AGENTS.md", "/home/alex/.grok/config.toml" },
+        { TestData.Mac(), "/Users/alex/.grok/AGENTS.md", "/Users/alex/.grok/config.toml" },
+        { TestData.Windows(), @"C:\Users\alex\.grok\AGENTS.md", @"C:\Users\alex\.grok\config.toml" },
+    };
+
+    [Theory]
+    [MemberData(nameof(GrokPaths))]
+    public void Grok_UsesHomeOverrideOnlyForGlobalFiles(HostEnvironment env, string instructions, string projectConfig)
+    {
+        var target = ProjectTargets.For(env, KnownAgents.Grok, env.Home, KnownAgents.Grok.McpConfigCandidates(env).Single());
+
+        Assert.Contains(instructions, SkillLocations.InstructionFiles(env));
+        Assert.NotNull(target);
+        Assert.Equal(projectConfig, target.ConfigPath);
+        Assert.Equal(".grok/config.toml", target.RepoRelativeFile);
+    }
 
     [Theory]
     [MemberData(nameof(PreferredPaths))]

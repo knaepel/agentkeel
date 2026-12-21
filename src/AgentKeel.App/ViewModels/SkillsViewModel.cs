@@ -48,6 +48,7 @@ public sealed partial class SkillsViewModel(MainWindowViewModel shell) : Observa
         ("OpenCode", ["agents", "opencode", "claude"]),
         ("pi", ["agents", "pi"]),
         ("Vibe", ["vibe", "agents"]),
+        ("Grok CLI", ["grok", "agents", "claude"]),
     ];
 
     [ObservableProperty] private SkillListItem? _selected;

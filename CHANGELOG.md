@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- AgentKeel detects Grok CLI and syncs MCP servers, skills and instructions. Servers that need vault secrets run through `keel-run`.
+
 ## 0.4.1 - 2026-12-17 15:11
 
 ### Fixed

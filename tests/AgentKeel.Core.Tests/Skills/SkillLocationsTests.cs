@@ -9,19 +9,19 @@ public class SkillLocationsTests
     {
         {
             TestData.Linux(),
-            ["/home/alex/.claude/skills", "/home/alex/.agents/skills", "/home/alex/.config/opencode/skills", "/home/alex/.pi/agent/skills", "/home/alex/.codex/skills", "/home/alex/.vibe/skills"]
+            ["/home/alex/.claude/skills", "/home/alex/.agents/skills", "/home/alex/.config/opencode/skills", "/home/alex/.pi/agent/skills", "/home/alex/.codex/skills", "/home/alex/.grok/skills", "/home/alex/.vibe/skills"]
         },
         {
             TestData.Mac(),
-            ["/Users/alex/.claude/skills", "/Users/alex/.agents/skills", "/Users/alex/.config/opencode/skills", "/Users/alex/.pi/agent/skills", "/Users/alex/.codex/skills", "/Users/alex/.vibe/skills"]
+            ["/Users/alex/.claude/skills", "/Users/alex/.agents/skills", "/Users/alex/.config/opencode/skills", "/Users/alex/.pi/agent/skills", "/Users/alex/.codex/skills", "/Users/alex/.grok/skills", "/Users/alex/.vibe/skills"]
         },
         {
             TestData.Windows(),
-            [@"C:\Users\alex\.claude\skills", @"C:\Users\alex\.agents\skills", @"C:\Users\alex\.config\opencode\skills", @"C:\Users\alex\.pi\agent\skills", @"C:\Users\alex\.codex\skills", @"C:\Users\alex\.vibe\skills"]
+            [@"C:\Users\alex\.claude\skills", @"C:\Users\alex\.agents\skills", @"C:\Users\alex\.config\opencode\skills", @"C:\Users\alex\.pi\agent\skills", @"C:\Users\alex\.codex\skills", @"C:\Users\alex\.grok\skills", @"C:\Users\alex\.vibe\skills"]
         },
         {
-            TestData.Linux(("CLAUDE_CONFIG_DIR", "/opt/claude"), ("XDG_CONFIG_HOME", "/xdg"), ("PI_CODING_AGENT_DIR", "/opt/pi"), ("CODEX_HOME", "/opt/codex"), ("VIBE_HOME", "/opt/vibe")),
-            ["/opt/claude/skills", "/home/alex/.agents/skills", "/xdg/opencode/skills", "/opt/pi/skills", "/opt/codex/skills", "/opt/vibe/skills"]
+            TestData.Linux(("CLAUDE_CONFIG_DIR", "/opt/claude"), ("XDG_CONFIG_HOME", "/xdg"), ("PI_CODING_AGENT_DIR", "/opt/pi"), ("CODEX_HOME", "/opt/codex"), ("VIBE_HOME", "/opt/vibe"), ("GROK_HOME", "/opt/grok")),
+            ["/opt/claude/skills", "/home/alex/.agents/skills", "/xdg/opencode/skills", "/opt/pi/skills", "/opt/codex/skills", "/opt/grok/skills", "/opt/vibe/skills"]
         },
     };
 
@@ -47,7 +47,7 @@ public class SkillLocationsTests
     {
         var files = SkillLocations.InstructionFiles(TestData.Windows(("CODEX_HOME", @"E:\codex")));
 
-        Assert.Equal([@"C:\Users\alex\.claude\CLAUDE.md", @"E:\codex\AGENTS.md", @"C:\Users\alex\.pi\agent\AGENTS.md", @"C:\Users\alex\.vibe\AGENTS.md"], files);
+        Assert.Equal([@"C:\Users\alex\.claude\CLAUDE.md", @"E:\codex\AGENTS.md", @"C:\Users\alex\.pi\agent\AGENTS.md", @"C:\Users\alex\.vibe\AGENTS.md", @"C:\Users\alex\.grok\AGENTS.md"], files);
     }
 
     [Fact]

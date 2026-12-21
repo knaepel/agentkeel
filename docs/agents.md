@@ -12,6 +12,7 @@ Verification legend: **L** verified on Linux, **D** from official documentation,
 | OpenCode | `$XDG_CONFIG_HOME/opencode/opencode.json(c)` → `mcp.servers` (L) | `%USERPROFILE%\.config\opencode\` (D) | same as Linux | `opencode.json(c)`, `.opencode/` | JSONC. `type: local/remote`, `command` as array, `environment`, `disabled`. `{env:VAR}`, `{file:path}`. Remote OAuth servers get `oauth.client_id` and `oauth.callback_port`. OpenCode 2 creates `opencode.json` only once something is configured, so `~/.config/opencode` counts as installed and the file is created on sync. Servers directly under `mcp` (the v1 shape) are read and moved into `servers`. |
 | pi | `~/.pi/agent/mcp.json` → `mcpServers` (L) | `%USERPROFILE%\.pi\agent\` (D) | same as Linux | `.pi/mcp.json`, trusted projects only | `PI_CODING_AGENT_DIR` overrides. No SSE. Names `[A-Za-z0-9_-]`. `${VAR}` and `!command` values. |
 | Vibe | `~/.vibe/config.toml` → `[[mcp_servers]]` (L, D) | `%USERPROFILE%\.vibe\` (D) | same as Linux | `.vibe/config.toml`, trusted folders only (D) | `VIBE_HOME` overrides. Array-of-tables: `name`, `transport` (`stdio`/`http`/`streamable-http`), `command`, `args`, `env`, `url`, `headers`, `[mcp_servers.auth]`. No per-server `enabled` key: disabled catalog servers are left out. No `${VAR}` expansion: Bearer references become `[mcp_servers.auth]` static `api_key_env`, and on Linux the session bus address is written literally into `env` so `keel-run` reaches the Secret Service. OAuth servers get `type = "oauth"` (login via `/mcp login`), plus `client_id` and `redirect_port` when the catalog names a pre-registered client. |
+| Grok CLI | `~/.grok/config.toml` → `[mcp_servers.<name>]` (L) | `%USERPROFILE%\.grok\config.toml` | same as Linux | `.grok/config.toml` in trusted projects | Verified with Grok 2.0.25 using `grok mcp add` and `grok inspect`. `GROK_HOME` overrides the global folder, including `AGENTS.md`. Local servers use `command`, `args` and `env`. Remote servers use `url` and `headers`, plus `type = "sse"` for SSE. The root `disabled_mcp_servers` list overrides `enabled`. If enabling or removing a server requires editing a multiline list, put the list on one line first. |
 
 A pre-registered OAuth client from the catalog is written for four agents. Claude Code gets `oauth.clientId` and `oauth.callbackPort` in the server entry (D). Codex gets `client_id` and `callback_port` in `[mcp_servers.<id>.oauth]` (D; codex-cli 0.162.1 on macOS reads and type-checks `callback_port`); an inline `oauth = { … }` table is refused instead of rewritten. OpenCode gets `client_id` and `callback_port` in the remote entry's `oauth` object. Vibe gets `client_id` and `redirect_port` in `[mcp_servers.auth]`. Other keys in each block stay. Sources (checked 2026-11): code.claude.com/docs/en/mcp, [Codex `mcp_types.rs`](https://github.com/openai/codex/blob/main/codex-rs/config/src/mcp_types.rs).
 
@@ -26,9 +27,10 @@ On Linux, AgentKeel tells Codex to forward `DBUS_SESSION_BUS_ADDRESS` to MCP ser
 | OpenCode | `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills` | `.opencode/skills`, `.claude/skills`, `.agents/skills` |
 | pi | `~/.pi/agent/skills`, `~/.agents/skills` | `.pi/skills`, `.agents/skills` |
 | Vibe | `~/.vibe/skills`, `~/.agents/skills` | `.vibe/skills`, `.agents/skills` |
+| Grok CLI | `~/.grok/skills`, `~/.agents/skills`, `~/.claude/skills` | shared links in `.agents/skills` in trusted projects |
 | Claude Desktop | account (upload) | — |
 
-Global skill folders follow `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CODING_AGENT_DIR` and `XDG_CONFIG_HOME` like the MCP files. Skill linking is verified on Linux only; Windows junctions and macOS are covered by path tests.
+Global skill folders follow `GROK_HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CODING_AGENT_DIR` and `XDG_CONFIG_HOME` like the MCP files. Skill linking is verified on Linux only; Windows junctions and macOS are covered by path tests.
 
 ## Local chats
 
