@@ -14,7 +14,7 @@ keel() { run "$DOTNET" run --no-build --project "$REPO/src/AgentKeel.Cli" -- "$@
 shot() { local name="$1"; shift; run timeout 90 "$DOTNET" run --no-build --project "$REPO/src/AgentKeel.App" -- "$@" --screenshot "$OUT/$name.png" >/dev/null 2>&1; echo "$name"; }
 
 # Installed agents, still empty.
-mkdir -p "$H/.codex" "$H/.config/opencode" "$H/.pi/agent" "$H/.config/Claude" "$H/.vibe" "$H/.claude"
+mkdir -p "$H/.codex" "$H/.config/opencode" "$H/.pi/agent" "$H/.config/Claude" "$H/.vibe" "$H/.grok" "$H/.claude"
 echo '{}' > "$H/.claude.json"; : > "$H/.codex/config.toml"; echo '{}' > "$H/.config/opencode/opencode.json"
 echo '{ "mcpServers": {} }' > "$H/.pi/agent/mcp.json"; echo '{ "mcpServers": {} }' > "$H/.config/Claude/claude_desktop_config.json"
 

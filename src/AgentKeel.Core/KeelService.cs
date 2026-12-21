@@ -185,7 +185,7 @@ public sealed class KeelService
             var desired = DesiredFor("x@" + project, catalog).ToList();
             foreach (var snapshot in installed)
             {
-                if (ProjectTargets.For(snapshot.Agent, project, snapshot.Detected.ConfigPath) is not { } target)
+                if (ProjectTargets.For(Env, snapshot.Agent, project, snapshot.Detected.ConfigPath) is not { } target)
                 {
                     continue;
                 }

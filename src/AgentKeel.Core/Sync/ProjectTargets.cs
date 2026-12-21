@@ -1,4 +1,5 @@
 using AgentKeel.Core.Agents;
+using AgentKeel.Core.Environment;
 using AgentKeel.Core.Mcp;
 using AgentKeel.Core.Skills;
 
@@ -17,17 +18,18 @@ public static class ProjectTargets
 {
     /// <summary>The project file for an agent, or null when the agent has no project-level MCP file.</summary>
     /// <param name="userConfigPath">The agent's user-level config path (Claude Code keeps project servers in it).</param>
-    public static ProjectTarget? For(AgentDefinition agent, string projectPath, string userConfigPath)
+    public static ProjectTarget? For(HostEnvironment env, AgentDefinition agent, string projectPath, string userConfigPath)
     {
         string Target() => $"{agent.Id}@{projectPath}";
         return agent.Id switch
         {
             "claude-code" => new ProjectTarget(Target(),
                 agent with { Format = new ClaudeProjectFormat(projectPath) }, projectPath, userConfigPath, null),
-            "codex" => new ProjectTarget(Target(), agent, projectPath, Path.Combine(projectPath, ".codex", "config.toml"), ".codex/config.toml"),
-            "pi" => new ProjectTarget(Target(), agent, projectPath, Path.Combine(projectPath, ".pi", "mcp.json"), ".pi/mcp.json"),
-            "opencode" => new ProjectTarget(Target(), agent, projectPath, Path.Combine(projectPath, "opencode.json"), "opencode.json"),
-            "vibe" => new ProjectTarget(Target(), agent, projectPath, Path.Combine(projectPath, ".vibe", "config.toml"), ".vibe/config.toml"),
+            "codex" => new ProjectTarget(Target(), agent, projectPath, env.Combine(projectPath, ".codex", "config.toml"), ".codex/config.toml"),
+            "pi" => new ProjectTarget(Target(), agent, projectPath, env.Combine(projectPath, ".pi", "mcp.json"), ".pi/mcp.json"),
+            "opencode" => new ProjectTarget(Target(), agent, projectPath, env.Combine(projectPath, "opencode.json"), "opencode.json"),
+            "grok" => new ProjectTarget(Target(), agent, projectPath, env.Combine(projectPath, ".grok", "config.toml"), ".grok/config.toml"),
+            "vibe" => new ProjectTarget(Target(), agent, projectPath, env.Combine(projectPath, ".vibe", "config.toml"), ".vibe/config.toml"),
             _ => null,
         };
     }

@@ -30,7 +30,11 @@ public static class SkillLocations
     public static string VibeHome(HostEnvironment env) =>
         env.Variable("VIBE_HOME") ?? env.Combine(env.Home, ".vibe");
 
-    /// <summary>Global skill folders. Claude Code reads the first, Codex, OpenCode, pi and Vibe read the second.</summary>
+    /// <summary>Grok shares its home override across configuration, skills and instructions.</summary>
+    public static string GrokHome(HostEnvironment env) =>
+        env.Variable("GROK_HOME") ?? env.Combine(env.Home, ".grok");
+
+    /// <summary>Grok reads shared skills from .agents, so its native folder needs no extra links.</summary>
     public static IReadOnlyList<SkillDirectory> GlobalDirectories(HostEnvironment env) =>
     [
         new("claude", "Claude", env.Combine(ClaudeHome(env), "skills"), LinkTarget: true),
@@ -38,6 +42,7 @@ public static class SkillLocations
         new("opencode", "OpenCode", env.Combine(env.XdgConfig, "opencode", "skills"), LinkTarget: false),
         new("pi", "pi", env.Combine(PiHome(env), "skills"), LinkTarget: false),
         new("codex", "Codex", env.Combine(CodexHome(env), "skills"), LinkTarget: false),
+        new("grok", "Grok CLI", env.Combine(GrokHome(env), "skills"), LinkTarget: false),
         new("vibe", "Vibe", env.Combine(VibeHome(env), "skills"), LinkTarget: true),
     ];
 
@@ -48,6 +53,7 @@ public static class SkillLocations
         env.Combine(CodexHome(env), "AGENTS.md"),
         env.Combine(PiHome(env), "AGENTS.md"),
         env.Combine(VibeHome(env), "AGENTS.md"),
+        env.Combine(GrokHome(env), "AGENTS.md"),
     ];
 
     public static string StateFile(KeelPaths paths, HostEnvironment env) => env.Combine(paths.StateDirectory, "skill-links.json");

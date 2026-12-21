@@ -33,7 +33,7 @@ public class SkillCatalogTests
 
         var review = Assert.Single(rows, r => r.Name == "review");
         Assert.Equal(
-            [SkillCellState.Linked, SkillCellState.Linked, SkillCellState.Missing, SkillCellState.Missing, SkillCellState.Copy, SkillCellState.Linked],
+            [SkillCellState.Linked, SkillCellState.Linked, SkillCellState.Missing, SkillCellState.Missing, SkillCellState.Copy, SkillCellState.Missing, SkillCellState.Linked],
             review.Cells);
         var own = Assert.Single(rows, r => r.Name == "own");
         Assert.False(own.InCatalog);

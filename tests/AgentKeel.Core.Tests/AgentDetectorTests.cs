@@ -5,6 +5,17 @@ namespace AgentKeel.Core.Tests;
 public class AgentDetectorTests
 {
     [Fact]
+    public void Detect_GrokHomeWithoutConfig_IsInstalled()
+    {
+        var env = TestData.Linux(("GROK_HOME", "/opt/grok"));
+
+        var detected = Assert.Single(AgentDetector.Detect(env, [KnownAgents.Grok], path => path == "/opt/grok"));
+
+        Assert.True(detected.Installed);
+        Assert.False(detected.ConfigExists);
+    }
+
+    [Fact]
     public void Detect_FirstExistingCandidateWins()
     {
         var env = TestData.Linux();
