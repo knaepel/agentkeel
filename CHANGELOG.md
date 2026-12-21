@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.5.1 - 2026-12-21 11:52
+
 ### Fixed
 
 - Grok CLI now uses the registered OAuth client and callback port from the catalog when a server requires them.
