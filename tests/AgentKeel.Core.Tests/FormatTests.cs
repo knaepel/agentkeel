@@ -59,6 +59,43 @@ public class FormatTests
         Assert.True(Assert.Single(format.Read(written)).Satisfies(Stdio));
     }
 
+    [Theory]
+    [InlineData("codex")]
+    [InlineData("grok")]
+    public void Toml_writer_handles_spaced_tables_and_preserves_unrelated_tables(string agentId)
+    {
+        var format = KnownAgents.Core.Single(a => a.Id == agentId).Format;
+        const string content = """
+            [ mcp_servers . files ]
+            command = "old"
+            [ mcp_servers . files . env ]
+            MODE = "slow"
+            [ mcp_servers . files . vendor ]
+            option = true
+            ["other]table"]
+            command = "keep"
+            """;
+
+        var updated = format.Write(content, [Stdio], []);
+        Assert.True(Assert.Single(format.Read(updated)).Satisfies(Stdio));
+        Assert.Contains("option = true", updated);
+        Assert.Contains("command = \"keep\"", updated);
+
+        var removed = format.Write(content, [], ["files"]);
+        Assert.Empty(format.Read(removed));
+        Assert.Contains("command = \"keep\"", removed);
+    }
+
+    [Theory]
+    [InlineData("codex")]
+    [InlineData("grok")]
+    public void Toml_writer_refuses_incomplete_removal_of_an_inline_server(string agentId)
+    {
+        var format = KnownAgents.Core.Single(a => a.Id == agentId).Format;
+        const string content = "mcp_servers = { files = { command = \"old\" } }";
+        Assert.Throws<McpConfigException>(() => format.Write(content, [], ["files"]));
+    }
+
     [Fact]
     public void ClaudeCode_Write_KeepsUnrelatedKeysAndServers()
     {

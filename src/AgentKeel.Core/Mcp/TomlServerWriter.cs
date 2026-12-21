@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using Tomlyn.Model;
 
 namespace AgentKeel.Core.Mcp;
 
@@ -45,7 +46,7 @@ internal static partial class TomlServerWriter
             if (header.Success)
             {
                 var name = Unquote(header.Groups["name"].Value);
-                var rest = header.Groups["rest"].Value.TrimStart('.');
+                var rest = Unquote(header.Groups["rest"].Value.TrimStart('.').Trim());
                 if (header.Groups["section"].Value == "mcp_servers" && touched.Contains(name))
                 {
                     current = name;
@@ -58,7 +59,7 @@ internal static partial class TomlServerWriter
                 }
                 current = null;
             }
-            else if (AnyHeader().IsMatch(line))
+            else if (line.TrimStart().StartsWith('['))
             {
                 // A table without a dot, such as [tui] or [[profiles]], ends the server's section too.
                 current = null;
@@ -88,7 +89,12 @@ internal static partial class TomlServerWriter
         }
 
         var written = result.ToString().TrimEnd() + "\n";
-        Toml.Parse(written); // never hand back a file the agent could not read
+        var root = Toml.Parse(written);
+        if (root.TryGetValue("mcp_servers", out var value) && value is TomlTable servers &&
+            remove.Except(upsert.Select(s => s.Name)).Any(servers.ContainsKey))
+        {
+            throw new McpConfigException("Cannot safely remove an MCP server outside a supported TOML table.");
+        }
         return written;
     }
 
@@ -122,11 +128,8 @@ internal static partial class TomlServerWriter
     private static string Unquote(string name) =>
         name.Length >= 2 && (name[0] == '"' || name[0] == '\'') ? name[1..^1].Replace("\\\"", "\"", StringComparison.Ordinal) : name;
 
-    [GeneratedRegex("""^\s*\[\s*(?<section>[A-Za-z0-9_-]+)\.(?<name>"(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)(?<rest>(?:\.[^\]]+)?)\s*\]""")]
+    [GeneratedRegex("""^\s*\[\s*(?<section>[A-Za-z0-9_-]+)\s*\.\s*(?<name>"(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)\s*(?<rest>(?:\.[^\]]+)?)\s*\]""")]
     internal static partial Regex Header();
-
-    [GeneratedRegex(@"^\s*\[\[?[^\]]+\]\]?\s*(#.*)?$")]
-    private static partial Regex AnyHeader();
 
     // A dotted assignment belongs to its first key. Dots inside quoted keys are literal.
     [GeneratedRegex("""^\s*("(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)\s*[.=]""")]
