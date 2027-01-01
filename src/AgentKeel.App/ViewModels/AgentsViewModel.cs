@@ -15,9 +15,12 @@ public sealed record AgentRow(AgentDefinition Agent, string State, string Path, 
 
     public string Name => Agent.DisplayName;
 
-    public bool CanStart => Installed && !Agent.Core && !Synced;
+    /// <summary>Switched on, even while the agent has no file yet.</summary>
+    public bool On { get; init; }
 
-    public bool CanStop => !Agent.Core && Synced;
+    public bool CanStart => Installed && !On;
+
+    public bool CanStop => Installed && On;
 
     private Tone Tone => Synced ? Tone.Ok : Installed ? Tone.Neutral : Tone.None;
 
@@ -29,7 +32,7 @@ public sealed record AgentRow(AgentDefinition Agent, string State, string Path, 
 /// <summary>A catalog server as one agent sees it.</summary>
 public sealed record AgentServerRow(string Name, string State);
 
-/// <summary>Agents: who is kept up to date, further clients to switch on, and what each agent gets and why.</summary>
+/// <summary>Agents: who is kept up to date, which agents to switch on or off, and what each agent gets and why.</summary>
 public sealed partial class AgentsViewModel(MainWindowViewModel shell) : ObservableObject, IPage
 {
     [ObservableProperty] private AgentRow? _selected;
@@ -53,11 +56,12 @@ public sealed partial class AgentsViewModel(MainWindowViewModel shell) : Observa
         var detected = AgentDetector.DetectCurrent();
         foreach (var d in detected.OrderBy(d => d.Agent.Core ? 0 : d.Installed ? 1 : 2))
         {
-            var synced = d.ConfigExists && shell.Service.Syncs(d.Agent);
+            var on = shell.Service.Syncs(d.Agent);
+            var synced = d.ConfigExists && on;
             var state = !d.Installed ? L.AgentMissing
-                : !d.ConfigExists ? L.AgentNoFile
+                : !on ? L.AgentInstalled
                 : synced ? L.AgentSynced
-                : L.AgentInstalled;
+                : L.AgentNoFile;
             var snapshot = shell.AllSnapshots.FirstOrDefault(s => s.Agent.Id == d.Agent.Id);
             Rows.Add(new AgentRow(
                 d.Agent,
@@ -65,7 +69,7 @@ public sealed partial class AgentsViewModel(MainWindowViewModel shell) : Observa
                 d.ConfigPath,
                 snapshot is null ? string.Empty : L.AgentCounts(snapshot.Servers.Count),
                 d.Installed,
-                synced) { ShortPath = Display.Tilde(d.ConfigPath, shell.Service.Env.Home), HasFile = d.ConfigExists });
+                synced) { ShortPath = Display.Tilde(d.ConfigPath, shell.Service.Env.Home), HasFile = d.ConfigExists, On = on });
         }
         Selected = Rows.FirstOrDefault(r => r.Agent.Id == keep);
     }
@@ -92,12 +96,7 @@ public sealed partial class AgentsViewModel(MainWindowViewModel shell) : Observa
 
     private void SetSynced(AgentRow row, bool on)
     {
-        var clients = shell.Service.Settings.Clients.Where(c => c != row.Agent.Id).ToList();
-        if (on)
-        {
-            clients.Add(row.Agent.Id);
-        }
-        shell.Service.SaveSettings(shell.Service.Settings with { Clients = clients });
+        shell.Service.SetSyncs(row.Agent, on);
         shell.Refresh();
     }
 

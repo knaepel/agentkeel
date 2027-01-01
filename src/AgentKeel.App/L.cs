@@ -391,8 +391,8 @@ public static class L
 
     // Agents
     public static string AgentsIntro => T(
-        "The core agents are always kept up to date. Further programs that can use MCP are shown once installed; AgentKeel writes to them only after you start syncing them.",
-        "Die Kern-Agenten hält AgentKeel immer aktuell. Weitere Programme mit MCP erscheinen, sobald sie installiert sind; AgentKeel schreibt erst hinein, wenn du den Abgleich einschaltest.");
+        "AgentKeel keeps the core agents up to date until you stop syncing one; then it leaves that agent's servers, skills and note alone. Further programs that can use MCP are shown once installed; AgentKeel writes to them only after you start syncing them.",
+        "Die Kern-Agenten hält AgentKeel aktuell, bis du den Abgleich für einen ausschaltest; dann lässt es dessen Server, Skills und Notiz in Ruhe. Weitere Programme mit MCP erscheinen, sobald sie installiert sind; AgentKeel schreibt erst hinein, wenn du den Abgleich einschaltest.");
     public static string AgentSynced => T("✓ kept up to date", "✓ wird abgeglichen");
     public static string AgentInstalled => T("installed, not synced", "installiert, nicht abgeglichen");
     public static string AgentMissing => T("not installed", "nicht installiert");

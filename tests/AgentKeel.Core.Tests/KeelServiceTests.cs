@@ -91,6 +91,43 @@ public sealed class KeelServiceTests : IDisposable
         Assert.Empty(plans);
     }
 
+    [Fact]
+    public void Plan_CoreAgentSwitchedOff_IsLeftAloneUntilSwitchedOn()
+    {
+        // Arrange
+        var configPath = _machine.Env.Combine(_machine.Env.XdgConfig, "opencode", "opencode.json");
+        var snapshot = Snapshot(configPath, installed: true);
+        var catalog = new CatalogLoadResult([new CatalogServer { Server = TestData.StdioServer() }], [], []);
+
+        // Act
+        _service.SetSyncs(KnownAgents.OpenCode, false);
+        var off = _service.Plan([snapshot], catalog, force: true);
+        _service.SetSyncs(KnownAgents.OpenCode, true);
+        var on = _service.Plan([snapshot], catalog);
+
+        // Assert
+        Assert.Empty(off);
+        Assert.Single(on);
+        Assert.Empty(_service.Settings.DisabledAgents);
+    }
+
+    [Theory]
+    [InlineData("vibe")]
+    [InlineData("cursor")]
+    public void SetSyncs_RepeatedCalls_ListTheAgentAtMostOnce(string id)
+    {
+        var agent = KnownAgents.All.Single(a => a.Id == id);
+
+        foreach (var on in new[] { true, true, false, false, true, false })
+        {
+            _service.SetSyncs(agent, on);
+
+            Assert.Equal(on, _service.Syncs(agent));
+            Assert.Equal(on, new KeelService(_machine.Env).Syncs(agent));
+        }
+        Assert.Equal(agent.Core ? 1 : 0, _service.Settings.DisabledAgents.Count + _service.Settings.Clients.Count);
+    }
+
     private static AgentSnapshot Snapshot(string configPath, bool installed) =>
         new(
             new DetectedAgent(KnownAgents.OpenCode, configPath, ConfigExists: false) { Installed = installed },

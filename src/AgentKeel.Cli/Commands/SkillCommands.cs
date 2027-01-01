@@ -117,7 +117,7 @@ internal static class SkillCommands
 
     private static int Matrix(SkillLinker linker)
     {
-        var columns = SkillMatrix.Columns(linker.Setup.Env);
+        var columns = SkillMatrix.Columns(linker.Setup.Env, linker.Setup.DisabledAgents);
         var rows = linker.Matrix();
         var nameWidth = Math.Max(5, rows.Count == 0 ? 0 : rows.Max(r => r.Name.Length));
         var scopeWidth = Math.Max(5, rows.Count == 0 ? 0 : rows.Max(r => (r.Scope ?? string.Empty).Length));
@@ -199,7 +199,7 @@ internal static class SkillCommands
         {
             throw new InvalidOperationException("No catalog configured. Run 'keel init <folder>' first.");
         }
-        return new SkillLinker(service.Env, service.Paths, catalog, service.Settings.Workspaces);
+        return new SkillLinker(service.Env, service.Paths, catalog, service.Settings.Workspaces, service.Settings.DisabledAgents);
     }
 
     private static void Print(SkillPlan plan, SkillLinker linker)

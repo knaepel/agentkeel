@@ -68,8 +68,22 @@ public sealed class KeelService
 
     public static IReadOnlyList<AgentSnapshot> Scan() => AgentDetector.ScanCurrent();
 
-    /// <summary>Core agents always take part in sync; further clients only once enabled in the settings.</summary>
-    public bool Syncs(AgentDefinition agent) => agent.Core || Settings.Clients.Contains(agent.Id);
+    /// <summary>Core agents take part in sync until switched off; further clients only once enabled in the settings.</summary>
+    public bool Syncs(AgentDefinition agent) =>
+        agent.Core ? !Settings.DisabledAgents.Contains(agent.Id) : Settings.Clients.Contains(agent.Id);
+
+    /// <summary>Switches an agent on or off on this machine. What is already in its files stays as it is.</summary>
+    public void SetSyncs(AgentDefinition agent, bool on)
+    {
+        // Each list holds the exceptions only: core agents that are off, further clients that are on.
+        var listed = on != agent.Core;
+        var ids = (agent.Core ? Settings.DisabledAgents : Settings.Clients).Where(id => id != agent.Id).ToList();
+        if (listed)
+        {
+            ids.Add(agent.Id);
+        }
+        SaveSettings(agent.Core ? Settings with { DisabledAgents = ids } : Settings with { Clients = ids });
+    }
 
     /// <summary><c>keel-run</c> from the settings, or the copy next to the running executable.</summary>
     public string? KeelRunPath()
@@ -357,7 +371,7 @@ public sealed class KeelService
     {
         var state = SyncState.Load(Paths.SyncStateFile);
         var delivery = Delivery();
-        foreach (var snapshot in snapshots.Where(s => s.Error is null))
+        foreach (var snapshot in snapshots.Where(s => s.Error is null && Syncs(s.Agent)))
         {
             var written = state.For(snapshot.Agent.Id);
             foreach (var entry in catalog.Servers.Where(s => s.IsGlobal && s.AppliesTo(snapshot.Agent.Id)))

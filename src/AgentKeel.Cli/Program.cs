@@ -5,7 +5,7 @@ var commands = new Dictionary<string, (string Help, Func<string[], int> Run)>(St
 {
     ["status"] = ("Show detected agents and where their MCP configuration lives", StatusCommand.Run),
     ["matrix"] = ("matrix [--drift] [--all]: every MCP server across the synced agents (--all: every installed client)", MatrixCommand.Run),
-    ["clients"] = ("clients [enable|disable <id>]: list every known client, choose which further clients to sync", ClientsCommand.Run),
+    ["clients"] = ("clients [enable|disable <id>]: list every known client, choose which ones to sync", ClientsCommand.Run),
     ["doctor"] = ("doctor [server] [--timeout <s>] [--parallel <n>]: start servers and check they answer", DoctorCommand.Run),
     ["init"] = ("init <catalog-folder>: set up or connect the shared catalog", CatalogCommands.Init),
     ["workspace"] = ("workspace <scope> <folder>: map a scope to a folder on this machine", CatalogCommands.Workspace),

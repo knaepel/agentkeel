@@ -144,7 +144,7 @@ public sealed partial class SkillsViewModel(MainWindowViewModel shell) : Observa
         if (local.Count > 0)
         {
             Items.Add(new SkillListItem(string.Empty, L.NotInCatalog.ToUpperInvariant(), true));
-            var columns = SkillMatrix.Columns(shell.Service.Env);
+            var columns = SkillMatrix.Columns(shell.Service.Env, shell.Service.Settings.DisabledAgents);
             foreach (var row in local)
             {
                 var folder = columns.Select((c, i) => (c, i)).First(x => row.Cells[x.i] == SkillCellState.Copy).c.Path;
@@ -189,7 +189,7 @@ public sealed partial class SkillsViewModel(MainWindowViewModel shell) : Observa
 
     private bool Seen(SkillMatrixRow row, string[] folders)
     {
-        var columns = SkillMatrix.Columns(shell.Service.Env).Select(c => c.Id).ToList();
+        var columns = SkillMatrix.Columns(shell.Service.Env, shell.Service.Settings.DisabledAgents).Select(c => c.Id).ToList();
         return folders.Any(f => columns.IndexOf(f) is var i and >= 0 && row.Cells[i] != SkillCellState.Missing) || row.Scope is not null && row.Scope != CatalogServer.GlobalScope;
     }
 
@@ -206,7 +206,7 @@ public sealed partial class SkillsViewModel(MainWindowViewModel shell) : Observa
 
     private void FillMatrix()
     {
-        var folders = SkillMatrix.Columns(shell.Service.Env).Select(c => c.Id).ToList();
+        var folders = SkillMatrix.Columns(shell.Service.Env, shell.Service.Settings.DisabledAgents).Select(c => c.Id).ToList();
         foreach (var group in _matrix.GroupBy(r => r.Scope)
                      .OrderBy(g => g.Key switch { CatalogServer.GlobalScope => 0, null => 9, _ => 1 })
                      .ThenBy(g => g.Key, StringComparer.Ordinal))

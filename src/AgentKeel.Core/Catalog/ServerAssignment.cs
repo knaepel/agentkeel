@@ -6,7 +6,7 @@ public enum ServerAssignment
     /// <summary>The agent gets the server.</summary>
     Gets,
 
-    /// <summary>The agent is a further client that is not synced on this machine.</summary>
+    /// <summary>The agent is not synced on this machine.</summary>
     AgentNotSynced,
 
     /// <summary>The server's targets exclude the agent.</summary>

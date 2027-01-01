@@ -35,6 +35,8 @@ internal sealed class TempMachine : IDisposable
 
     public Dictionary<string, string> Workspaces { get; } = new(StringComparer.Ordinal);
 
+    public List<string> DisabledAgents { get; } = [];
+
     public string ClaudeSkills => Path("home", ".claude", "skills");
 
     public string AgentsSkills => Path("home", ".agents", "skills");
@@ -45,7 +47,7 @@ internal sealed class TempMachine : IDisposable
 
     public string Dir(params string[] parts) => Directory.CreateDirectory(Path(parts)).FullName;
 
-    public SkillLinker Linker() => new(Env, Paths, Catalog, Workspaces);
+    public SkillLinker Linker() => new(Env, Paths, Catalog, Workspaces, DisabledAgents);
 
     /// <summary>Adds a valid skill to the catalog and returns its folder.</summary>
     public string AddSkill(string scope, string name)

@@ -65,6 +65,21 @@ public sealed class UninstallerTests : IDisposable
     }
 
     [Fact]
+    public void Run_AgentSwitchedOffAfterUse_StillTakesOutWhatAgentKeelWrote()
+    {
+        UseAgentKeel();
+        _service.SetSyncs(KnownAgents.ClaudeCode, false);
+
+        var result = Uninstaller.Run(_service, Scan());
+
+        Assert.Empty(result.Errors);
+        Assert.DoesNotContain("files", File.ReadAllText(ClaudeFile), StringComparison.Ordinal);
+        Assert.Contains("own-mcp", File.ReadAllText(ClaudeFile), StringComparison.Ordinal);
+        Assert.Equal("# My rules\n\n- Be brief.\n", File.ReadAllText(Instructions));
+        Assert.False(Path.Exists(Path.Combine(_machine.ClaudeSkills, "review")));
+    }
+
+    [Fact]
     public void Run_UsedMachine_KeepsTheCatalogAndTheBackups()
     {
         UseAgentKeel();

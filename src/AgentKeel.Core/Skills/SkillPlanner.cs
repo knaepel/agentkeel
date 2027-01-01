@@ -28,7 +28,7 @@ public sealed record SkillAction(SkillActionKind Kind, string Path, string? Targ
 
 /// <summary>Everything a skill sync would do on this machine. Nothing has been changed yet.</summary>
 /// <param name="Links">Link path → target after applying.</param>
-/// <param name="Carried">State records kept as they are because their skill is currently invalid.</param>
+/// <param name="Carried">State records kept as they are: their skill is currently invalid, or their agent is switched off.</param>
 public sealed record SkillPlan(
     IReadOnlyList<SkillAction> Actions,
     IReadOnlyList<string> Warnings,
@@ -45,6 +45,11 @@ public sealed record SkillSetup(HostEnvironment Env, string CatalogRoot, IReadOn
 {
     /// <summary>Plan as if the catalog held no skill: every link AgentKeel made and its instruction block go.</summary>
     public bool Detach { get; init; }
+
+    /// <summary>Agents AgentKeel leaves alone on this machine, by id.</summary>
+    public IReadOnlyList<string> DisabledAgents { get; init; } = [];
+
+    public bool LeavesAlone(string? agentId) => agentId is not null && DisabledAgents.Contains(agentId);
 
     public string SkillsDirectory => Path.Combine(CatalogRoot, "skills");
 
@@ -68,6 +73,7 @@ public sealed class SkillPlanner
     private readonly Dictionary<string, string> _desired = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SortedSet<string>> _repoLinks = new(StringComparer.Ordinal);
     private readonly HashSet<string> _globalLinkDirectories = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _leftAlone = new(StringComparer.Ordinal);
     private SkillLoadResult _catalog = new([], []);
 
     private SkillPlanner(SkillSetup setup, SkillLinkState state)
@@ -97,7 +103,9 @@ public sealed class SkillPlanner
             return Result(new Dictionary<string, string>());
         }
 
-        var global = SkillLocations.GlobalDirectories(_setup.Env);
+        var all = SkillLocations.GlobalDirectories(_setup.Env);
+        var global = all.Where(d => !_setup.LeavesAlone(d.AgentId)).ToList();
+        _leftAlone.UnionWith(all.Except(global).Select(d => d.Path));
         foreach (var directory in global.Where(d => d.LinkTarget))
         {
             _globalLinkDirectories.Add(directory.Path);
@@ -116,6 +124,7 @@ public sealed class SkillPlanner
             var skills = _catalog.Skills.Where(s => s.Scope == scope).ToList();
             foreach (var location in locations)
             {
+                _leftAlone.UnionWith(SkillLocations.ProjectDirectories.Where(d => _setup.LeavesAlone(d.AgentId)).Select(d => InProject(location, d)));
                 PlanProjectLocation(location, skills, repositories.Contains(location, StringComparer.Ordinal));
             }
         }
@@ -168,9 +177,9 @@ public sealed class SkillPlanner
             var claude = Path.Combine(location, ".claude", "skills", skill.Name);
             var projectSkill = DirectoryLinks.Exists(claude) && !IsManaged(claude);
             var projectSkillUsable = projectSkill && DirectoryLinks.IsRealDirectory(claude) && File.Exists(Path.Combine(claude, SkillCatalog.SkillFile));
-            foreach (var relative in SkillLocations.ProjectDirectories)
+            foreach (var directory in SkillLocations.ProjectDirectories.Where(d => !_setup.LeavesAlone(d.AgentId)))
             {
-                var path = Path.Combine(location, relative.Replace('/', Path.DirectorySeparatorChar), skill.Name);
+                var path = Path.Combine(InProject(location, directory), skill.Name);
                 // A project's own skill of the same name wins; the .agents alias then points to it.
                 var destination = projectSkillUsable && path != claude ? claude : skill.Path;
                 if (DirectoryLinks.Exists(path) && !IsManaged(path) && !DirectoryLinks.PointsTo(path, destination))
@@ -181,11 +190,14 @@ public sealed class SkillPlanner
                 _desired[path] = destination;
                 if (isRepository)
                 {
-                    Patterns(location).Add("/" + relative + "/" + skill.Name);
+                    Patterns(location).Add("/" + directory.RelativePath + "/" + skill.Name);
                 }
             }
         }
     }
+
+    private static string InProject(string location, ProjectSkillDirectory directory) =>
+        Path.Combine(location, directory.RelativePath.Replace('/', Path.DirectorySeparatorChar));
 
     private SortedSet<string> Patterns(string repository)
     {
@@ -276,7 +288,7 @@ public sealed class SkillPlanner
         folders.UnionWith(_desired.Keys.Select(p => Path.GetDirectoryName(p)!));
         foreach (var location in projectLocations)
         {
-            folders.UnionWith(SkillLocations.ProjectDirectories.Select(r => Path.Combine(location, r.Replace('/', Path.DirectorySeparatorChar))));
+            folders.UnionWith(SkillLocations.ProjectDirectories.Select(d => InProject(location, d)));
         }
         foreach (var folder in folders.Where(Directory.Exists))
         {
@@ -289,7 +301,7 @@ public sealed class SkillPlanner
             {
                 continue;
             }
-            if (_catalog.HeldNames.Contains(Path.GetFileName(path)))
+            if (_catalog.HeldNames.Contains(Path.GetFileName(path)) || _leftAlone.Contains(Path.GetDirectoryName(path)!))
             {
                 if (_state.Links.TryGetValue(path, out var recorded))
                 {
@@ -348,7 +360,7 @@ public sealed class SkillPlanner
         var body = File.Exists(_setup.GlobalInstructions)
             ? File.ReadAllText(_setup.GlobalInstructions)
             : InstructionBlock.DefaultBody(_setup.SkillsDirectory);
-        foreach (var file in SkillLocations.InstructionFiles(_setup.Env))
+        foreach (var file in SkillLocations.InstructionFiles(_setup.Env).Where(f => !_setup.LeavesAlone(f.AgentId)).Select(f => f.Path))
         {
             // Only agents that are installed get the block; creating their folder would fake an installation.
             if (!Directory.Exists(Path.GetDirectoryName(file)))

@@ -271,6 +271,52 @@ public class SkillPlannerTests
     }
 
     [Fact]
+    public void Plan_AgentSwitchedOff_KeepsItsCopiesAndInstructions()
+    {
+        using var machine = new TempMachine();
+        machine.AddSkill("common", "review");
+        machine.AddSkill("work", "deploy");
+        TempMachine.WriteNativeSkill(machine.VibeSkills, "review");
+        TempMachine.WriteNativeSkill(machine.VibeSkills, "deploy");
+        var repo = Path.Combine(machine.AddWorkspace("work"), "app");
+        Directory.CreateDirectory(repo);
+        TempMachine.Git(repo, "init");
+        machine.DisabledAgents.Add("vibe");
+
+        var plan = machine.ApplyAll();
+
+        Assert.DoesNotContain(plan.Actions, a => a.Path.Contains(".vibe", StringComparison.Ordinal));
+        Assert.DoesNotContain(plan.Warnings, w => w.Contains(".vibe", StringComparison.Ordinal));
+        Assert.DoesNotContain(".vibe", File.ReadAllText(Path.Combine(repo, ".git", "info", "exclude")), StringComparison.Ordinal);
+        Assert.True(DirectoryLinks.Exists(Path.Combine(machine.AgentsSkills, "review")));
+        Assert.True(DirectoryLinks.Exists(Path.Combine(repo, ".claude", "skills", "deploy")));
+        Assert.DoesNotContain(machine.Linker().Matrix().SelectMany(r => r.Cells), c => c == SkillCellState.Copy);
+    }
+
+    [Fact]
+    public void Apply_AgentSwitchedOffAndOnAgain_KeepsThenCleansItsLinks()
+    {
+        using var machine = new TempMachine();
+        var skill = machine.AddSkill("common", "review");
+        var workspace = machine.AddWorkspace("work");
+        machine.AddSkill("work", "deploy");
+        string[] links = [Path.Combine(machine.VibeSkills, "review"), Path.Combine(workspace, ".vibe", "skills", "deploy")];
+        machine.ApplyAll();
+
+        // Switched off: the links stay, even when the skill leaves the catalog.
+        machine.DisabledAgents.Add("vibe");
+        Directory.Delete(skill, recursive: true);
+        machine.ApplyAll();
+        Assert.All(links, l => Assert.True(DirectoryLinks.Exists(l), l));
+
+        // Switched on again: AgentKeel still knows the links are its own.
+        machine.DisabledAgents.Clear();
+        machine.ApplyAll();
+        Assert.False(DirectoryLinks.Exists(links[0]));
+        Assert.True(DirectoryLinks.Exists(links[1]));
+    }
+
+    [Fact]
     public void Plan_MalformedInstructionBlock_IsAnErrorNamingTheFile()
     {
         using var machine = new TempMachine();

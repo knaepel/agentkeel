@@ -182,7 +182,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Catalog = Service.LoadCatalog();
         HasCatalog = Service.Catalog is not null;
         Linker = Service.Settings.CatalogPath is { } path
-            ? new SkillLinker(Service.Env, Service.Paths, path, Service.Settings.Workspaces)
+            ? new SkillLinker(Service.Env, Service.Paths, path, Service.Settings.Workspaces, Service.Settings.DisabledAgents)
             : null;
         Preview();
         CurrentPage?.Refresh();
