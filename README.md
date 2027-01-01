@@ -82,7 +82,7 @@ On a second machine, pick the same catalog folder and unlock the vault. That's i
 | **MCP servers** | A list with one page per server: the form (secrets go straight into the vault), **Agents** (per agent: up to date, differs, off, not possible, and why; take a version into the catalog or overwrite it), and **Test**. **Matrix** shows every server × every agent; click a cell or drag a server onto an agent. |
 | **Skills** | Add skills from a repository and check them for new versions; create, move and delete skills, open their `SKILL.md`, fix problems, take skills that exist only in an agent's folder into the catalog. |
 | **Library** | Browse Docker's curated MCP catalog by category and well-known skill repositories, or search them together with the MCP Registry and skills.sh. **Add…** opens the entry prefilled; only its tokens are asked for. |
-| **Agents** | Which agents are kept up to date, where their files are, and which servers each one gets. Start syncing further clients such as Cursor. |
+| **Agents** | Which agents are kept up to date, where their files are, and which servers each one gets. Start syncing further clients such as Cursor, or stop syncing an agent you want to look after yourself. |
 | **Secrets** | Create, unlock and lock the vault, change the passphrase, set, replace and delete single secrets, and see which server uses each one. On a machine without a keychain, AgentKeel offers to keep the vault key in a file only you can read. |
 | **Chats** | Continue a local conversation in another agent, for example when one has reached its usage limit. |
 | **Settings** | Catalog folder, groups (create, rename, delete; every agent, or only the projects in a folder on this machine), automatic apply and linking, the note AgentKeel keeps in your agents' instruction files, language, the installed version and whether to look for a new one, `keel-run`, and removing AgentKeel from the machine. |
@@ -132,7 +132,7 @@ oauth_callback_port = 8975   # optional
 
 AgentKeel writes them for Claude Code and Codex; other agents get the server without them. Without `oauth_client_id`, OAuth settings already in an agent's entry stay as they are.
 
-Machine-specific things stay out of the catalog: workspace paths, which further clients to sync, the last written state and backups live in `~/.config/agentkeel/` and `~/.local/state/agentkeel/` (on Windows and macOS under the app-data folder). Backups are kept for 30 days.
+Machine-specific things stay out of the catalog: workspace paths, which agents to sync, the last written state and backups live in `~/.config/agentkeel/` and `~/.local/state/agentkeel/` (on Windows and macOS under the app-data folder). Backups are kept for 30 days.
 
 ### Groups and their folders
 
@@ -181,7 +181,7 @@ Claude Desktop takes local servers only; remote ones are added through its Conne
 | `keel skills update [--apply]` | Compare skills taken from a repository with their source and take new versions |
 | `keel vault init\|unlock\|lock\|status\|set\|get\|delete\|list\|migrate\|passphrase` | Manage the vault |
 | `keel doctor [server]` | Start servers and show status, tool count, approximate token cost and response time |
-| `keel clients [enable\|disable <id>]` | List every known client; choose which further clients to sync |
+| `keel clients [enable\|disable <id>]` | List every known client; choose which ones to sync. A disabled agent keeps what it has: AgentKeel no longer touches its servers, skills or instruction file |
 | `keel uninstall [--yes] [--purge]` | Take AgentKeel off this machine; the catalog stays |
 | `keel update [--check]` / `on\|off` | Show whether a newer AgentKeel is released and what changed; `--check` exits 1 when there is one. `on\|off` sets the app's daily check |
 

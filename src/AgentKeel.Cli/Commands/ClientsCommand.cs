@@ -12,18 +12,15 @@ internal static class ClientsCommand
         var service = KeelService.Current();
         if (args is ["enable" or "disable", var id])
         {
-            if (KnownAgents.All.FirstOrDefault(a => a.Id == id && !a.Core) is null)
+            if (KnownAgents.All.FirstOrDefault(a => a.Id == id) is not { } chosen)
             {
-                Console.Error.WriteLine($"keel: '{id}' is not a further client (see keel clients).");
+                Console.Error.WriteLine($"keel: unknown client '{id}'. Known: {string.Join(", ", KnownAgents.All.Select(a => a.Id))}.");
                 return 2;
             }
-            var clients = service.Settings.Clients.Where(c => c != id).ToList();
-            if (args[0] == "enable")
-            {
-                clients.Add(id);
-            }
-            service.SaveSettings(service.Settings with { Clients = clients });
-            Console.WriteLine($"{id} {(args[0] == "enable" ? "takes part in sync now" : "is no longer synced")}.");
+            service.SetSyncs(chosen, args[0] == "enable");
+            Console.WriteLine(args[0] == "enable"
+                ? $"{id} takes part in sync now."
+                : $"{id} is no longer synced. What is in its files stays as it is.");
             return 0;
         }
 
@@ -33,13 +30,13 @@ internal static class ClientsCommand
         {
             var candidates = agent.McpConfigCandidates(env);
             var existing = candidates.FirstOrDefault(File.Exists);
-            var kind = agent.Core ? "core  " : service.Syncs(agent) ? "synced" : "shown ";
+            var kind = !service.Syncs(agent) ? (agent.Core ? "off   " : "shown ") : agent.Core ? "core  " : "synced";
             var state = existing is null ? "missing" : "found  ";
             Console.WriteLine($"{agent.DisplayName.PadRight(width)}  {kind}  {state}  {existing ?? candidates[0]}");
         }
 
         Console.WriteLine();
-        Console.WriteLine("Core agents always take part in sync. Further clients are shown once installed and synced after 'keel clients enable <id>'.");
+        Console.WriteLine("Core agents take part in sync until 'keel clients disable <id>'. Further clients are shown once installed and synced after 'keel clients enable <id>'.");
         return 0;
     }
 }

@@ -26,7 +26,8 @@ public sealed record SkillMatrixRow(string Name, string? Scope, IReadOnlyList<Sk
 /// <summary>Skills × global skill folders: what each agent sees.</summary>
 public static class SkillMatrix
 {
-    public static IReadOnlyList<SkillDirectory> Columns(HostEnvironment env) => SkillLocations.GlobalDirectories(env);
+    public static IReadOnlyList<SkillDirectory> Columns(HostEnvironment env, IReadOnlyList<string> disabledAgents) =>
+        SkillLocations.GlobalDirectories(env).Where(d => d.AgentId is null || !disabledAgents.Contains(d.AgentId)).ToList();
 
     public static IReadOnlyList<SkillMatrixRow> Build(IReadOnlyList<SkillDirectory> columns, IReadOnlyList<CatalogSkill> skills)
     {

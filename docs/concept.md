@@ -67,7 +67,7 @@ exclude = ["claude-desktop"]
 
 The files are meant to be read and edited by hand as well: AgentKeel keeps the comments in a server file when it saves it.
 
-Local only (`~/.config/agentkeel/` and `~/.local/state/agentkeel/` on Linux, the app-data folder on Windows and macOS): the catalog's location, the folder of each scope on this machine, which further clients are synced, the language, the last-written state per agent file, backups (kept for 30 days) and, on a machine without a keychain, the vault key file.
+Local only (`~/.config/agentkeel/` and `~/.local/state/agentkeel/` on Linux, the app-data folder on Windows and macOS): the catalog's location, the folder of each scope on this machine, which further clients are synced and which core agents are switched off, the language, the last-written state per agent file, backups (kept for 30 days) and, on a machine without a keychain, the vault key file.
 
 ## Secrets
 

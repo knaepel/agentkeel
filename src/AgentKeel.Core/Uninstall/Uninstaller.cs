@@ -27,6 +27,9 @@ public static class Uninstaller
         var left = new List<string>();
         var errors = new List<string>();
 
+        // An agent that was switched off may still hold what AgentKeel wrote before; without keel-run that is dead.
+        service.SaveSettings(service.Settings with { DisabledAgents = [] });
+
         // Planning against an empty catalog removes exactly what AgentKeel wrote and nothing else.
         var empty = new CatalogLoadResult([], [], []);
         var plans = service.Plan(snapshots, empty);

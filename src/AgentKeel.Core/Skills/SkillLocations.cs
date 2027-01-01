@@ -5,15 +5,23 @@ namespace AgentKeel.Core.Skills;
 /// <summary>A user-level folder from which an agent loads skills.</summary>
 /// <param name="Id">Stable key, also used as matrix column.</param>
 /// <param name="LinkTarget">True for folders that get one link per common skill; the others only lose duplicate copies.</param>
-public sealed record SkillDirectory(string Id, string DisplayName, string Path, bool LinkTarget);
+/// <param name="AgentId">The agent the folder belongs to, or null for the folder several agents share.</param>
+public sealed record SkillDirectory(string Id, string DisplayName, string Path, bool LinkTarget, string? AgentId);
+
+/// <param name="RelativePath">Relative to the project and slash-separated.</param>
+/// <param name="AgentId">The agent the folder belongs to, or null for the folder several agents share.</param>
+public sealed record ProjectSkillDirectory(string RelativePath, string? AgentId);
+
+public sealed record InstructionFile(string AgentId, string Path);
 
 /// <summary>
 /// Where agents look for skills and instructions on a machine, per platform. See docs/agents.md.
 /// </summary>
 public static class SkillLocations
 {
-    /// <summary>Project-level skill folders inside a workspace root or repository, relative and slash-separated.</summary>
-    public static IReadOnlyList<string> ProjectDirectories { get; } = [".claude/skills", ".agents/skills", ".vibe/skills"];
+    /// <summary>Project-level skill folders inside a workspace root or repository.</summary>
+    public static IReadOnlyList<ProjectSkillDirectory> ProjectDirectories { get; } =
+        [new(".claude/skills", "claude-code"), new(".agents/skills", null), new(".vibe/skills", "vibe")];
 
     /// <summary>Agent worktrees live inside the repository and must not show up as untracked files.</summary>
     public const string WorktreesExclude = "/.claude/worktrees/";
@@ -37,23 +45,23 @@ public static class SkillLocations
     /// <summary>Grok reads shared skills from .agents, so its native folder needs no extra links.</summary>
     public static IReadOnlyList<SkillDirectory> GlobalDirectories(HostEnvironment env) =>
     [
-        new("claude", "Claude", env.Combine(ClaudeHome(env), "skills"), LinkTarget: true),
-        new("agents", "Agents", env.Combine(env.Home, ".agents", "skills"), LinkTarget: true),
-        new("opencode", "OpenCode", env.Combine(env.XdgConfig, "opencode", "skills"), LinkTarget: false),
-        new("pi", "pi", env.Combine(PiHome(env), "skills"), LinkTarget: false),
-        new("codex", "Codex", env.Combine(CodexHome(env), "skills"), LinkTarget: false),
-        new("grok", "Grok CLI", env.Combine(GrokHome(env), "skills"), LinkTarget: false),
-        new("vibe", "Vibe", env.Combine(VibeHome(env), "skills"), LinkTarget: true),
+        new("claude", "Claude", env.Combine(ClaudeHome(env), "skills"), LinkTarget: true, "claude-code"),
+        new("agents", "Agents", env.Combine(env.Home, ".agents", "skills"), LinkTarget: true, AgentId: null),
+        new("opencode", "OpenCode", env.Combine(env.XdgConfig, "opencode", "skills"), LinkTarget: false, "opencode"),
+        new("pi", "pi", env.Combine(PiHome(env), "skills"), LinkTarget: false, "pi"),
+        new("codex", "Codex", env.Combine(CodexHome(env), "skills"), LinkTarget: false, "codex"),
+        new("grok", "Grok CLI", env.Combine(GrokHome(env), "skills"), LinkTarget: false, "grok"),
+        new("vibe", "Vibe", env.Combine(VibeHome(env), "skills"), LinkTarget: true, "vibe"),
     ];
 
     /// <summary>Global instruction files that receive the managed block.</summary>
-    public static IReadOnlyList<string> InstructionFiles(HostEnvironment env) =>
+    public static IReadOnlyList<InstructionFile> InstructionFiles(HostEnvironment env) =>
     [
-        env.Combine(ClaudeHome(env), "CLAUDE.md"),
-        env.Combine(CodexHome(env), "AGENTS.md"),
-        env.Combine(PiHome(env), "AGENTS.md"),
-        env.Combine(VibeHome(env), "AGENTS.md"),
-        env.Combine(GrokHome(env), "AGENTS.md"),
+        new("claude-code", env.Combine(ClaudeHome(env), "CLAUDE.md")),
+        new("codex", env.Combine(CodexHome(env), "AGENTS.md")),
+        new("pi", env.Combine(PiHome(env), "AGENTS.md")),
+        new("vibe", env.Combine(VibeHome(env), "AGENTS.md")),
+        new("grok", env.Combine(GrokHome(env), "AGENTS.md")),
     ];
 
     public static string StateFile(KeelPaths paths, HostEnvironment env) => env.Combine(paths.StateDirectory, "skill-links.json");

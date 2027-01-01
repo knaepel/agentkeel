@@ -45,7 +45,7 @@ public class KnownAgentsTests
     {
         var target = ProjectTargets.For(env, KnownAgents.Grok, env.Home, KnownAgents.Grok.McpConfigCandidates(env).Single());
 
-        Assert.Contains(instructions, SkillLocations.InstructionFiles(env));
+        Assert.Contains(instructions, SkillLocations.InstructionFiles(env).Select(f => f.Path));
         Assert.NotNull(target);
         Assert.Equal(projectConfig, target.ConfigPath);
         Assert.Equal(".grok/config.toml", target.RepoRelativeFile);

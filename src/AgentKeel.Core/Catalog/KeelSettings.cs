@@ -20,6 +20,9 @@ public sealed record KeelSettings
     /// <summary>Further clients (beyond the core agents) that take part in sync, by id.</summary>
     public IReadOnlyList<string> Clients { get; init; } = [];
 
+    /// <summary>Core agents AgentKeel leaves alone on this machine, by id: no servers, no skill links, no note.</summary>
+    public IReadOnlyList<string> DisabledAgents { get; init; } = [];
+
     /// <summary>Apply catalog changes from other machines without asking (tray app).</summary>
     public bool AutoApply { get; init; }
 
@@ -49,6 +52,7 @@ public sealed record KeelSettings
             SetupPending = root.TryGetValue("setup_pending", out var setup) && setup is true,
             Workspaces = Toml.Map(root, "workspaces"),
             Clients = Toml.Strings(root, "clients"),
+            DisabledAgents = Toml.Strings(root, "disabled_agents"),
         };
     }
 
@@ -77,6 +81,10 @@ public sealed record KeelSettings
         if (Clients.Count > 0)
         {
             builder.Append("clients = ").Append(Toml.Array(Clients)).Append('\n');
+        }
+        if (DisabledAgents.Count > 0)
+        {
+            builder.Append("disabled_agents = ").Append(Toml.Array(DisabledAgents)).Append('\n');
         }
         if (Workspaces.Count > 0)
         {

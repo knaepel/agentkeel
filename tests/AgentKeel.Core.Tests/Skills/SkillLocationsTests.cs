@@ -1,3 +1,4 @@
+using AgentKeel.Core.Agents;
 using AgentKeel.Core.Environment;
 using AgentKeel.Core.Skills;
 
@@ -47,7 +48,19 @@ public class SkillLocationsTests
     {
         var files = SkillLocations.InstructionFiles(TestData.Windows(("CODEX_HOME", @"E:\codex")));
 
-        Assert.Equal([@"C:\Users\alex\.claude\CLAUDE.md", @"E:\codex\AGENTS.md", @"C:\Users\alex\.pi\agent\AGENTS.md", @"C:\Users\alex\.vibe\AGENTS.md", @"C:\Users\alex\.grok\AGENTS.md"], files);
+        Assert.Equal([@"C:\Users\alex\.claude\CLAUDE.md", @"E:\codex\AGENTS.md", @"C:\Users\alex\.pi\agent\AGENTS.md", @"C:\Users\alex\.vibe\AGENTS.md", @"C:\Users\alex\.grok\AGENTS.md"], files.Select(f => f.Path));
+    }
+
+    [Fact]
+    public void AgentIds_NameKnownAgents()
+    {
+        var env = TestData.Linux();
+        var ids = SkillLocations.GlobalDirectories(env).Select(d => d.AgentId)
+            .Concat(SkillLocations.ProjectDirectories.Select(d => d.AgentId))
+            .Concat(SkillLocations.InstructionFiles(env).Select(f => f.AgentId))
+            .OfType<string>();
+
+        Assert.All(ids, id => Assert.Contains(KnownAgents.Core, a => a.Id == id));
     }
 
     [Fact]

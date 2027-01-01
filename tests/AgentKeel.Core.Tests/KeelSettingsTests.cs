@@ -47,6 +47,14 @@ public class KeelSettingsTests
     }
 
     [Fact]
+    public void Serialize_DisabledAgents_SurviveTheRoundTrip()
+    {
+        var settings = new KeelSettings { DisabledAgents = ["vibe"] };
+
+        Assert.Equal(["vibe"], KeelSettings.Parse(settings.Serialize()).DisabledAgents);
+    }
+
+    [Fact]
     public void Parse_NoLanguage_FollowsTheSystem()
     {
         Assert.Null(KeelSettings.Parse("auto_apply = false\n").Language);
