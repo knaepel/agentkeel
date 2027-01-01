@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.6.0 - 2027-01-01 18:52
+
 ### Added
 
 - AgentKeel can leave a core agent alone. **Stop syncing** on the Agents page, or `keel clients disable <id>`, switches the agent off on this machine: its MCP servers, its own skill folders and its instruction file stay exactly as they are until you start syncing it again. Skills in the shared `.agents/skills` folder are still linked, because several agents read them.
